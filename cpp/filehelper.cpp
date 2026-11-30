@@ -16,6 +16,8 @@
 #include <QFileInfo>
 #include <QDir>
 #include <QStandardPaths>
+#include <QMimeDatabase>
+#include <QMimeType>
 #include <QDebug>
 
 FileHelper::FileHelper(QObject *parent) : QObject(parent) {}
@@ -37,6 +39,8 @@ void FileHelper::importFilesToAppStorage(const QList<QUrl> &sourceUrls)
     QString appDataDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     QDir().mkpath(appDataDir);
 
+    QMimeDatabase mimeDb;
+
     for (const QUrl &url : sourceUrls) {
         QString sourcePath = urlToQtFilePath(url);
         QFile sourceFile(sourcePath);
@@ -49,14 +53,30 @@ void FileHelper::importFilesToAppStorage(const QList<QUrl> &sourceUrls)
         // Dateinamen ermitteln:
         // Auf Android gibt QFileInfo(content://...).fileName() nicht immer den echten Namen zurück,
         // Qt's QFile::fileName() löst bei content:// jedoch den DisplayName über den ContentResolver auf!
-        QString fileName = QFileInfo(sourceFile.fileName()).fileName();
+
+        // 1. Dateinamen aus Qt's aufgelöstem QFile-Namen holen
+        QFileInfo fileInfo(sourceFile.fileName());
+        QString fileName = fileInfo.fileName();
+
         if (fileName.isEmpty()) {
             fileName = QStringLiteral("importierte_datei");
         }
 
+        // 2. Prüfen, ob eine Dateiendung fehlt (typisch für manche Android Content-Provider)
+        if (QFileInfo(fileName).suffix().isEmpty()) {
+            // Liest nur den Header der Datei und setzt den Stream danach wieder auf Position 0
+            QMimeType mimeType = mimeDb.mimeTypeForData(&sourceFile);
+            if (mimeType.isValid() && !mimeType.isDefault()) {
+                QString preferredExt = mimeType.preferredSuffix(); // z. B. "jpg", "pdf", "zip"
+                if (!preferredExt.isEmpty()) {
+                    fileName += QLatin1Char('.') + preferredExt;
+                }
+            }
+        }
+
         QString destPath = appDataDir + QDir::separator() + fileName;
 
-        // Da wir hier in unseren eigenen App-Ordner schreiben, dürfen wir bestehende Dateien löschen
+        // Im eigenen App-Speicher dürfen bestehende Dateien überschrieben werden
         if (QFile::exists(destPath)) {
             QFile::remove(destPath);
         }
@@ -68,7 +88,7 @@ void FileHelper::importFilesToAppStorage(const QList<QUrl> &sourceUrls)
                 destFile.write(sourceFile.read(65536));
             }
             destFile.close();
-            qDebug() << "Erfolgreich importiert nach:" << destPath;
+            qDebug() << "Erfolgreich importiert als:" << destPath;
         } else {
             qWarning() << "Fehler beim Schreiben in App-Speicher:" << destFile.errorString();
         }

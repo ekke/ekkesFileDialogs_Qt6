@@ -2,7 +2,8 @@
 TEMPLATE = app
 TARGET = file_dialogs_x
 
-QT += qml quick quickcontrols2
+# core needed for QQmlFile and QMimeDatabase
+QT += core qml quick quickcontrols2
 
 HEADERS += cpp/filehelper.hpp \
     cpp/applicationui.hpp
