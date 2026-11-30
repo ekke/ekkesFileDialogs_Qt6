@@ -1,5 +1,13 @@
-// (c) 2026 Ekkehard Gentz (ekke) @ekkescorner
-// my blog about Qt for mobile: http://ekkes-apps.org
+// (c) 2026 Ekkehard Gentz (ekke) - Independent - Rosenheim Germany
+// Qt Champion 2016 | 2024
+// @ekkescorner.bsky.social
+// @ekkescorner (X - aka Twitter)
+// @ekke (Qt Discord Server)
+// LinkedIn: http://linkedin.com/in/ekkehard/
+// GitHub: https://github.com/ekke
+// Qt6 blog: https://ekkesapps.wordpress.com/
+
+// requires Qt 6.12.1+
 // see also /COPYRIGHT and /LICENSE
 
 #ifndef APPLICATIONUI_HPP
@@ -26,38 +34,10 @@ public:
      Q_INVOKABLE
      void copyAssetsToAPPData();
 
-     Q_INVOKABLE
-     QString filePathDocumentsLocation(const int requestId);
-
-     Q_INVOKABLE
-     QString filePathDesktopServicesDocumentsLocation(const int requestId);
-
-     Q_INVOKABLE
-     bool deleteFromDocumentsLocation(const int requestId);
-
-     Q_INVOKABLE
-     bool updateFileFromDocumentsLocation(const int requestId);
-
-    Q_INVOKABLE
-     void openUrl(const int requestId);
-
-
-signals:
-     void noDocumentsWorkLocation();
-
-public slots:
-#if defined(Q_OS_ANDROID)
-     void onApplicationStateChanged(Qt::ApplicationState applicationState);
-#endif
-
 private:
      FileHelper* mFileHelper;
-     bool mPendingIntentsChecked;
 
      QString mAppDataFilesPath;
-     QString mDocumentsWorkPath;
-     QString mDesktopServicesPath;
-
      bool copyAssetFile(const QString sourceFilePath, const QString destinationFilePath);
 };
 

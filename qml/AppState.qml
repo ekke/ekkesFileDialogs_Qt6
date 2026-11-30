@@ -1,6 +1,6 @@
 // AppState.qml   (QML Singleton)
 
-// (c) 2025 Ekkehard Gentz (ekke) - Independent - Rosenheim Germany
+// (c) 2025...2026 Ekkehard Gentz (ekke) - Independent - Rosenheim Germany
 // Qt Champion 2016 | 2024
 // @ekkescorner.bsky.social
 // @ekkescorner (X - aka Twitter)
@@ -9,8 +9,8 @@
 // GitHub: https://github.com/ekke
 // Qt6 blog: https://ekkesapps.wordpress.com/
 
-// requires Qt 6.9.2+
-// 2025-08-31
+// requires Qt 6.12.1+
+// 2026-11-30
 
 pragma Singleton
 import QtQuick

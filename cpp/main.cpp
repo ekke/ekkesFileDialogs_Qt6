@@ -1,5 +1,13 @@
-// (c) 2026 Ekkehard Gentz (ekke) @ekkescorner
-// my blog about Qt for mobile: http://ekkes-apps.org
+// (c) 2026 Ekkehard Gentz (ekke) - Independent - Rosenheim Germany
+// Qt Champion 2016 | 2024
+// @ekkescorner.bsky.social
+// @ekkescorner (X - aka Twitter)
+// @ekke (Qt Discord Server)
+// LinkedIn: http://linkedin.com/in/ekkehard/
+// GitHub: https://github.com/ekke
+// Qt6 blog: https://ekkesapps.wordpress.com/
+
+// requires Qt 6.12.1+
 // see also /COPYRIGHT and /LICENSE
 
 #include <QGuiApplication>
@@ -32,9 +40,6 @@ int main(int argc, char *argv[])
     void disableNavigationBarScrim();
 #endif
 
-#if defined(Q_OS_ANDROID)
-    QObject::connect(&app, &QGuiApplication::applicationStateChanged, &appui, &ApplicationUI::onApplicationStateChanged );
-#endif
     engine.load(QUrl(QLatin1String("qrc:/qml/Main.qml")));
     if (engine.rootObjects().isEmpty())
         return -1;

@@ -1,5 +1,13 @@
-// (c) 2026 Ekkehard Gentz (ekke) @ekkescorner
-// my blog about Qt for mobile: http://ekkes-apps.org
+// (c) 2026 Ekkehard Gentz (ekke) - Independent - Rosenheim Germany
+// Qt Champion 2016 | 2024
+// @ekkescorner.bsky.social
+// @ekkescorner (X - aka Twitter)
+// @ekke (Qt Discord Server)
+// LinkedIn: http://linkedin.com/in/ekkehard/
+// GitHub: https://github.com/ekke
+// Qt6 blog: https://ekkesapps.wordpress.com/
+
+// requires Qt 6.12.1+
 // see also /COPYRIGHT and /LICENSE
 
 #include "applicationui.hpp"
@@ -23,32 +31,15 @@ const QString JPEG_ASSETS_FILE_PATH = ":/data_assets/crete.jpg";
 const QString DOCX_DATA_FILE = "/test.docx";
 const QString DOCX_ASSETS_FILE_PATH = ":/data_assets/test.docx";
 
-const static int NO_RESPONSE_IMAGE = 0;
-[[maybe_unused]] const static int NO_RESPONSE_PDF = -1;
-const static int NO_RESPONSE_JPEG = -2;
-const static int NO_RESPONSE_DOCX = -3;
+const QString PDF_DATA_FILE = "/share_file.pdf";
+const QString PDF_ASSETS_FILE_PATH = ":/data_assets/share_file.pdf";
 
-const static int EDIT_FILE_IMAGE = 42;
-[[maybe_unused]] const static int EDIT_FILE_PDF = 44;
-const static int EDIT_FILE_JPEG = 45;
-const static int EDIT_FILE_DOCX = 46;
-
-const static int VIEW_FILE_IMAGE = 22;
-[[maybe_unused]] const static int VIEW_FILE_PDF = 21;
-const static int VIEW_FILE_JPEG = 23;
-const static int VIEW_FILE_DOCX = 24;
-
-const static int SEND_FILE_IMAGE = 11;
-[[maybe_unused]] const static int SEND_FILE_PDF = 10;
-const static int SEND_FILE_JPEG = 12;
-const static int SEND_FILE_DOCX = 13;
-
-ApplicationUI::ApplicationUI(QObject *parent) : QObject(parent), mShareUtils(new ShareUtils(this)), mPendingIntentsChecked(false)
+ApplicationUI::ApplicationUI(QObject *parent) : QObject(parent), mFileHelper(new FileHelper(this))
 {
-    // this is a demo application where we deal with an Image and a PDF as example
-    // Image and PDF are delivered as qrc:/ resources at /data_assets
-    // to start the tests as first we must copy these 2 files from assets into APP DATA
-    // so we can simulate HowTo view, edit or send files from inside your APP DATA to other APPs
+    // this is a demo application where we deal with an Image (png), JPEG, Docx, PDF as examples
+    // These assets are delivered as qrc:/ resources at /data_assets
+    // to start the tests as first we must copy these test files from assets into APP DATA
+    // so we can start simulating HowTo save files from inside your APP DATA to other APPs on Android/iOS
     // in a real life app you'll have your own workflows
     // I made copyAssetsToAPPData() INVOKABLE to be able to reset to origin files
     copyAssetsToAPPData();
@@ -65,8 +56,8 @@ void ApplicationUI::copyAssetsToAPPData() {
     // Android: HomeLocation works, iOS: not writable - so I'm using always QStandardPaths::AppDataLocation
     // Android: AppDataLocation works out of the box, iOS you must create the DIR first !!
     QString appDataRoot = QStandardPaths::standardLocations(QStandardPaths::AppDataLocation).value(0);
-    // QString appDataRoot = QStandardPaths::standardLocations(QStandardPaths::DocumentsLocation).value(0);
     qDebug() << "QStandardPaths::AppDataLocation: " << appDataRoot;
+
 #if defined (Q_OS_IOS)
     if (!QDir(appDataRoot).exists()) {
         if (QDir("").mkpath(appDataRoot)) {
@@ -78,7 +69,7 @@ void ApplicationUI::copyAssetsToAPPData() {
     }
 #endif
     // as next we create a /my_share_files subdirectory to store our example files from assets
-    mAppDataFilesPath = appDataRoot.append("/my_share_files");
+    mAppDataFilesPath = appDataRoot.append("/my_files");
     if (!QDir(mAppDataFilesPath).exists()) {
         if (QDir("").mkpath(mAppDataFilesPath)) {
             qDebug() << "Created app data /files directory. " << mAppDataFilesPath;
@@ -87,7 +78,7 @@ void ApplicationUI::copyAssetsToAPPData() {
             return;
         }
     }
-    // now copy files from assets to APP DATA /my_share_files
+    // now copy files from assets to APP DATA /my_files
     // if not existing
     // in real-world app you would download files from a server or so
     if(!QFile::exists(mAppDataFilesPath+IMAGE_DATA_FILE)) {
@@ -118,13 +109,6 @@ void ApplicationUI::copyAssetsToAPPData() {
         }
         qDebug() << "copied the PDF from Assets to APP DATA";
     }
-    // to provide files to other apps we're using a specific folder
-    // version 1 of this example used QStandardPaths::DocumentsLocation on Android and iOS
-    // iOS: QStandardPaths::DocumentsLocation points to: <APPROOT>/Documents - so it's inside the sandbox
-    // Android: QStandardPaths::DocumentsLocation points to: <USER>/Documents outside the app sandbox
-    // this worked while using FileUrl (SDK 23)
-    // Android > SDK 23 needs a FileProvider providing a contentUrl
-    // FileProvider uses Paths (see android/res/xml/filepaths.xml) stored at QStandardPaths::AppDataLocation
 
     // now create the working dir if not exists
 #if defined (Q_OS_IOS)
@@ -136,30 +120,7 @@ void ApplicationUI::copyAssetsToAPPData() {
 #else
     QString docLocationRoot = QStandardPaths::standardLocations(QStandardPaths::DocumentsLocation).value(0);
 #endif
-    QString servicesdocLocationRoot = docLocationRoot;
-    mDocumentsWorkPath = docLocationRoot.append("/share_example_x_files");
-    if (!QDir(mDocumentsWorkPath).exists()) {
-        if (QDir("").mkpath(mDocumentsWorkPath)) {
-            qDebug() << "Created Documents Location work directory. " << mDocumentsWorkPath;
-        } else {
-            qWarning() << "Failed to create Documents Location work directory. " << mDocumentsWorkPath;
-            return;
-        }
-    }
-    qDebug() << "Documents Location work directory exists: " << mDocumentsWorkPath;
 
-    // new for 6.6
-    // now lets create the documents location for QDesktopServices
-    mDesktopServicesPath = servicesdocLocationRoot.append("/my_special_files");
-    if (!QDir(mDesktopServicesPath).exists()) {
-        if (QDir("").mkpath(mDesktopServicesPath)) {
-            qDebug() << "Created DesktopServices Documents Location work directory. " << mDesktopServicesPath;
-        } else {
-            qWarning() << "Failed to create DesktopServices Documents Location work directory. " << mDesktopServicesPath;
-            return;
-        }
-    }
-    qDebug() << "DesktopServices Documents Location work directory exists: " << mDesktopServicesPath;
 }
 
 bool ApplicationUI::copyAssetFile(const QString sourceFilePath, const QString destinationFilePath) {
@@ -183,256 +144,6 @@ bool ApplicationUI::copyAssetFile(const QString sourceFilePath, const QString de
         return false;
     }
     return true;
-}
-
-// the new workflow:
-// now with FileProvider our working directory is inside AppDataLocation
-QString ApplicationUI::filePathDocumentsLocation(const int requestId) {
-    QString sourceFilePath;
-    QString destinationFilePath;
-    switch (requestId) {
-    case SEND_FILE_IMAGE:
-    case VIEW_FILE_IMAGE:
-    case EDIT_FILE_IMAGE:
-    case NO_RESPONSE_IMAGE:
-        sourceFilePath = mAppDataFilesPath+IMAGE_DATA_FILE;
-        destinationFilePath = mDocumentsWorkPath+IMAGE_DATA_FILE;
-        break;
-    case SEND_FILE_JPEG:
-    case VIEW_FILE_JPEG:
-    case EDIT_FILE_JPEG:
-    case NO_RESPONSE_JPEG:
-        sourceFilePath = mAppDataFilesPath+JPEG_DATA_FILE;
-        destinationFilePath = mDocumentsWorkPath+JPEG_DATA_FILE;
-        break;
-    case SEND_FILE_DOCX:
-    case VIEW_FILE_DOCX:
-    case EDIT_FILE_DOCX:
-    case NO_RESPONSE_DOCX:
-        sourceFilePath = mAppDataFilesPath+DOCX_DATA_FILE;
-        destinationFilePath = mDocumentsWorkPath+DOCX_DATA_FILE;
-        break;
-    default:
-        sourceFilePath = mAppDataFilesPath+PDF_DATA_FILE;
-        destinationFilePath = mDocumentsWorkPath+PDF_DATA_FILE;
-        break;
-    }
-//    if(requestId == SEND_FILE_IMAGE || requestId == VIEW_FILE_IMAGE || requestId == EDIT_FILE_IMAGE || requestId == NO_RESPONSE_IMAGE) {
-//        sourceFilePath = mAppDataFilesPath+IMAGE_DATA_FILE;
-//        destinationFilePath = mDocumentsWorkPath+IMAGE_DATA_FILE;
-//    } else {
-//        sourceFilePath = mAppDataFilesPath+PDF_DATA_FILE;
-//        destinationFilePath = mDocumentsWorkPath+PDF_DATA_FILE;
-//    }
-    if (QFile::exists(destinationFilePath))
-    {
-        bool removed = QFile::remove(destinationFilePath);
-        if(!removed) {
-            qWarning() << "Failed to remove " << destinationFilePath;
-            return destinationFilePath;
-        }
-    }
-    bool copied = QFile::copy(sourceFilePath, destinationFilePath);
-    if(!copied) {
-        qWarning() << "Failed to copy " << sourceFilePath << " to " << destinationFilePath;
-//#if defined(Q_OS_ANDROID)
-//        emit noDocumentsWorkLocation();
-//#endif
-    }
-    return destinationFilePath;
-}
-
-QString ApplicationUI::filePathDesktopServicesDocumentsLocation(const int requestId) {
-    QString sourceFilePath;
-    QString destinationFilePath;
-    switch (requestId) {
-    case SEND_FILE_IMAGE:
-    case VIEW_FILE_IMAGE:
-    case EDIT_FILE_IMAGE:
-    case NO_RESPONSE_IMAGE:
-        sourceFilePath = mAppDataFilesPath+IMAGE_DATA_FILE;
-        destinationFilePath = mDesktopServicesPath+IMAGE_DATA_FILE;
-        break;
-    case SEND_FILE_JPEG:
-    case VIEW_FILE_JPEG:
-    case EDIT_FILE_JPEG:
-    case NO_RESPONSE_JPEG:
-        sourceFilePath = mAppDataFilesPath+JPEG_DATA_FILE;
-        destinationFilePath = mDesktopServicesPath+JPEG_DATA_FILE;
-        break;
-    case SEND_FILE_DOCX:
-    case VIEW_FILE_DOCX:
-    case EDIT_FILE_DOCX:
-    case NO_RESPONSE_DOCX:
-        sourceFilePath = mAppDataFilesPath+DOCX_DATA_FILE;
-        destinationFilePath = mDesktopServicesPath+DOCX_DATA_FILE;
-        break;
-    default:
-        sourceFilePath = mAppDataFilesPath+PDF_DATA_FILE;
-        destinationFilePath = mDesktopServicesPath+PDF_DATA_FILE;
-        break;
-    }
-    if (QFile::exists(destinationFilePath))
-    {
-        bool removed = QFile::remove(destinationFilePath);
-        if(!removed) {
-            qWarning() << "Failed to remove " << destinationFilePath;
-            return destinationFilePath;
-        }
-    }
-    bool copied = QFile::copy(sourceFilePath, destinationFilePath);
-    if(!copied) {
-        qWarning() << "Failed to copy " << sourceFilePath << " to " << destinationFilePath;
-    }
-    return destinationFilePath;
-}
-
-bool ApplicationUI::deleteFromDocumentsLocation(const int requestId) {
-    QString filePath;
-    switch (requestId) {
-    case SEND_FILE_IMAGE:
-    case VIEW_FILE_IMAGE:
-    case EDIT_FILE_IMAGE:
-    case NO_RESPONSE_IMAGE:
-        filePath = mDocumentsWorkPath+IMAGE_DATA_FILE;
-        break;
-    case SEND_FILE_JPEG:
-    case VIEW_FILE_JPEG:
-    case EDIT_FILE_JPEG:
-    case NO_RESPONSE_JPEG:
-        filePath = mDocumentsWorkPath+JPEG_DATA_FILE;
-        break;
-    case SEND_FILE_DOCX:
-    case VIEW_FILE_DOCX:
-    case EDIT_FILE_DOCX:
-    case NO_RESPONSE_DOCX:
-        filePath = mDocumentsWorkPath+DOCX_DATA_FILE;
-        break;
-    default:
-        filePath = mDocumentsWorkPath+PDF_DATA_FILE;
-        break;
-    }
-//    if(requestId == SEND_FILE_IMAGE || requestId == VIEW_FILE_IMAGE || requestId == EDIT_FILE_IMAGE || requestId == NO_RESPONSE_IMAGE) {
-//        filePath = mDocumentsWorkPath+IMAGE_DATA_FILE;
-//    } else {
-//        filePath = mDocumentsWorkPath+PDF_DATA_FILE;
-//    }
-    if (QFile::exists(filePath)) {
-        bool removed = QFile::remove(filePath);
-        if(!removed) {
-            qWarning() << "Failed to remove " << filePath;
-            return false;
-        }
-    } else {
-        qWarning() << "No file to delete found: " << filePath;
-        return false;
-    }
-    qDebug() << "File removed from Documents Location: " << filePath;
-    return true;
-}
-
-bool ApplicationUI::updateFileFromDocumentsLocation(const int requestId) {
-    QString docLocationFilePath;
-    QString appDataFilePath;
-    switch (requestId) {
-    case SEND_FILE_IMAGE:
-    case VIEW_FILE_IMAGE:
-    case EDIT_FILE_IMAGE:
-    case NO_RESPONSE_IMAGE:
-        docLocationFilePath = mDocumentsWorkPath+IMAGE_DATA_FILE;
-        appDataFilePath = mAppDataFilesPath+IMAGE_DATA_FILE;
-        break;
-    case SEND_FILE_JPEG:
-    case VIEW_FILE_JPEG:
-    case EDIT_FILE_JPEG:
-    case NO_RESPONSE_JPEG:
-        docLocationFilePath = mDocumentsWorkPath+JPEG_DATA_FILE;
-        appDataFilePath = mAppDataFilesPath+JPEG_DATA_FILE;
-        break;
-    case SEND_FILE_DOCX:
-    case VIEW_FILE_DOCX:
-    case EDIT_FILE_DOCX:
-    case NO_RESPONSE_DOCX:
-        docLocationFilePath = mDocumentsWorkPath+DOCX_DATA_FILE;
-        appDataFilePath = mAppDataFilesPath+DOCX_DATA_FILE;
-        break;
-    default:
-        docLocationFilePath = mDocumentsWorkPath+PDF_DATA_FILE;
-        appDataFilePath = mAppDataFilesPath+PDF_DATA_FILE;
-        break;
-    }
-//    if(requestId == SEND_FILE_IMAGE || requestId == VIEW_FILE_IMAGE || requestId == EDIT_FILE_IMAGE || requestId == NO_RESPONSE_IMAGE) {
-//        docLocationFilePath = mDocumentsWorkPath+IMAGE_DATA_FILE;
-//        appDataFilePath = mAppDataFilesPath+IMAGE_DATA_FILE;
-//    } else {
-//        docLocationFilePath = mDocumentsWorkPath+PDF_DATA_FILE;
-//        appDataFilePath = mAppDataFilesPath+PDF_DATA_FILE;
-//    }
-    if (QFile::exists(docLocationFilePath)) {
-        // delete appDataFilePath should exist
-        if(QFile::exists(appDataFilePath)) {
-            bool removed = QFile::remove(appDataFilePath);
-            if(!removed) {
-                qWarning() << "Failed to remove " << appDataFilePath;
-                // go on
-            } else {
-                qDebug() << "old file removed: " << appDataFilePath;
-            }
-        }
-        // now copy the file from doc location to app data location
-        bool copied = QFile::copy(docLocationFilePath, appDataFilePath);
-        if(!copied) {
-            qWarning() << "Failed to copy " << docLocationFilePath << " to " << appDataFilePath;
-            return false;
-        } else {
-            qDebug() << "successfully replaced " << appDataFilePath << " from " << docLocationFilePath;
-            // now delete from Documents location
-            bool removed = QFile::remove(docLocationFilePath);
-            if(!removed) {
-                qWarning() << "Failed to remove " << docLocationFilePath;
-                // go on
-            } else {
-                qDebug() << "doc file removed: " << docLocationFilePath;
-            }
-        }
-    } else {
-        qWarning() << "No file to update from found: " << docLocationFilePath;
-        return false;
-    }
-    return true;
-}
-
-#if defined(Q_OS_ANDROID)
-void ApplicationUI::onApplicationStateChanged(Qt::ApplicationState applicationState)
-{
-    qDebug() << "S T A T E changed into: " << applicationState;
-    if(applicationState == Qt::ApplicationState::ApplicationSuspended) {
-        // nothing to do
-        return;
-    }
-    if(applicationState == Qt::ApplicationState::ApplicationActive) {
-        // if App was launched from VIEW or SEND Intent
-        // there's a race collision: the event will be lost,
-        // because App and UI wasn't completely initialized
-        // workaround: QShareActivity remembers that an Intent is pending
-        if(!mPendingIntentsChecked) {
-            mPendingIntentsChecked = true;
-            mShareUtils->checkPendingIntents(mAppDataFilesPath);
-        }
-    }
-}
-#endif
-
-void ApplicationUI::openUrl(const int requestId)
-{
-   QString theUrl = "file://";
-   theUrl.append(filePathDesktopServicesDocumentsLocation(requestId));
-   // theUrl.append(filePathDocumentsLocation(requestId));
-
-   // theUrl = "https://apple.com"; this would open a browser
-
-   qDebug() << "Trying to open: " << theUrl;
-   QDesktopServices::openUrl(QUrl(theUrl, QUrl::TolerantMode));
 }
 
 #ifdef Q_OS_ANDROID

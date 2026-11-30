@@ -1,4 +1,13 @@
-#pragma once
+// (c) 2026 Ekkehard Gentz (ekke) - Independent - Rosenheim Germany
+// Qt Champion 2016 | 2024
+// @ekkescorner.bsky.social
+// @ekkescorner (X - aka Twitter)
+// @ekke (Qt Discord Server)
+// LinkedIn: http://linkedin.com/in/ekkehard/
+// GitHub: https://github.com/ekke
+// Qt6 blog: https://ekkesapps.wordpress.com/
+
+// requires Qt 6.12.1+
 
 #include <QObject>
 #include <QUrl>

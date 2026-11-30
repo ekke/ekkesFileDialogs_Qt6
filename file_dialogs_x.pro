@@ -42,13 +42,15 @@ DISTFILES += \
     android/gradle/wrapper/gradle-wrapper.jar \
     android/gradlew \
     android/res/values/libs.xml \
-    android/res/xml/qtprovider_paths.xml \
+    # android/res/xml/qtprovider_paths.xml \
     android/build.gradle \
     android/gradle.properties \
     android/gradle/wrapper/gradle-wrapper.properties \
     android/gradlew.bat \
     android/settings.gradle \
-    data_assets/ekke.jpg
+    data_assets/crete.jpg \
+    data_assets/ekke.jpg \
+    data_assets/test.docx
 
 android {
     ANDROID_PACKAGE_SOURCE_DIR = $$PWD/android

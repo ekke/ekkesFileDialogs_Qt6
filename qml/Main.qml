@@ -1,5 +1,13 @@
-// (c) 2026 Ekkehard Gentz (ekke) @ekkescorner
-// my blog about Qt for mobile: http://ekkes-apps.org
+// (c) 2026 Ekkehard Gentz (ekke) - Independent - Rosenheim Germany
+// Qt Champion 2016 | 2024
+// @ekkescorner.bsky.social
+// @ekkescorner (X - aka Twitter)
+// @ekke (Qt Discord Server)
+// LinkedIn: http://linkedin.com/in/ekkehard/
+// GitHub: https://github.com/ekke
+// Qt6 blog: https://ekkesapps.wordpress.com/
+
+// requires Qt 6.12.1+
 // see also /COPYRIGHT and /LICENSE
 import QtQuick
 import QtQuick.Controls
@@ -8,20 +16,16 @@ import QtQuick.Controls.Material
 import QtQuick.Dialogs
 import QtCore // Für StandardPaths
 
-// this app has some support of SafeAreas, but wasn't much time spent for
+// this app has some support of SafeAreas
 // to learn more about Qt and SafeAreas:
 // https://github.com/ekke/ekkesTestStatusBar
 
 ApplicationWindow {
-    width: 400
-    height: 300
-    visible: true
-
     id: appWindow
     visible: true
     width: 640
     height: 480
-    title: qsTr("Share Examples")
+    title: qsTr("QML FileDialog Examples")
 
     // S I Z E   A N D   O R I E N T A T I O N
     // QML Singleton AppState has no access to Screen.orientation
@@ -254,36 +258,12 @@ ApplicationWindow {
         }
     // ######## end of SafeAreas #######
 
-    // some request ids to test
-    // in real-life apps you would use customerNumber, orderId, workflowId or similoar values to identify the context when getting a value back
-    property int request_NO_RESPONSE_IMAGE: 0;
-    property int request_NO_RESPONSE_PDF: -1;
-    property int request_NO_RESPONSE_JPEG: -2;
-    property int request_NO_RESPONSE_DOCX: -3;
-
-    property int request_EDIT_FILE_IMAGE: 42;
-    property int request_EDIT_FILE_PDF: 44;
-    property int request_EDIT_FILE_JPEG: 45;
-    property int request_EDIT_FILE_DOCX: 46;
-
-    property int request_VIEW_FILE_IMAGE: 22;
-    property int request_VIEW_FILE_PDF: 21;
-    property int request_VIEW_FILE_JPEG: 23;
-    property int request_VIEW_FILE_DOCX: 24;
-
-    property int request_SEND_FILE_IMAGE: 11;
-    property int request_SEND_FILE_PDF: 10;
-    property int request_SEND_FILE_JPEG: 12;
-    property int request_SEND_FILE_DOCX: 13;
-
     property int index_PNG: 0
     property int index_JPEG: 1
     property int index_DOCX: 2
     property int index_PDF: 3
 
     property var theModel: ["Image (PNG)","Image (JPEG)", "Document (DOCX)", "PDF"]
-
-    property bool useAltImpl: false // now always false
 
 
     SwipeView {
@@ -300,23 +280,11 @@ ApplicationWindow {
 
         Page {
             id: homePage
-            Image {
-                id: image0
-                anchors.top: parent.top
-                anchors.right: parent.right
-                sourceSize.width: 160
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked:  {
-                        image0.source = ""
-                    }
-                }
-            }
             Label {
                 id: titleLabel
-                text: qsTr("Welcome to ekke's Share Example App")
+                text: qsTr("Welcome to ekke's QML FileDialog Example App")
                 wrapMode: Label.WordWrap
-                anchors.top: image0.bottom
+                anchors.top: parent.top
                 anchors.left: parent.left
                 anchors.topMargin: 24
                 anchors.leftMargin: 24
@@ -325,7 +293,7 @@ ApplicationWindow {
             }
             Label {
                 id: infoLabel
-                text: qsTr("Swipe through Pages or TabBar to Share Text or to Send / View / Edit File (PNG, JPEG, TXT, DOCX, PDF)")
+                text: qsTr("Swipe through Pages or TabBar to Select or Save Files")
                 wrapMode: Label.WordWrap
                 anchors.top: titleLabel.bottom
                 anchors.left: parent.left
@@ -335,514 +303,91 @@ ApplicationWindow {
                 anchors.rightMargin: 24
             }
             Label {
-                id: reverseLabel
-                text: qsTr("Sharing the reverse Way from other Apps to our App:\nGoTo the Page where you want to get the file.\nSwitch to another App, share File with our Example App.\nSingle Image should appear on current Page, other Filetypes or more Files should open a Popup")
-                wrapMode: Label.WordWrap
-                anchors.top: infoLabel.bottom // Qt.platform.os === "android"? androidInfoLabel.bottom : infoLabel.bottom
-                anchors.left: parent.left
-                anchors.topMargin: 24
-                anchors.leftMargin: 24
-                anchors.right: parent.right
-                anchors.rightMargin: 24
-            }
-            Label {
-                id: permissionLabel
-                visible: Qt.platform.os === "android"
-                text: qsTr("To receive Files from other Apps you need WRITE_EXTERNAL_STORAGE Permission. This App will ask you if Permission not set yet.\n")
-                wrapMode: Label.WordWrap
-                anchors.top: reverseLabel.bottom
-                anchors.left: parent.left
-                anchors.leftMargin: 24
-                anchors.right: parent.right
-                anchors.rightMargin: 24
-            }
-            Label {
                 id: dialogLabel
-                text: qsTr("Instead of calling our App from other Apps to get files, we can also use the native FileDialog from QML.\nExample implemented at VIEW Page.\n")
+                text: qsTr("use the native FileDialog from QML.\n")
                 color: Material.primaryColor
                 wrapMode: Label.WordWrap
-                anchors.top: permissionLabel.bottom
+                anchors.top: infoLabel.bottom
                 anchors.left: parent.left
                 anchors.leftMargin: 24
                 anchors.right: parent.right
                 anchors.rightMargin: 24
             }
-            Label {
-                id: manageFilesLabel
-                visible: Qt.platform.os === "android"
-                text: qsTr("The App also includes an example HowTo grant access to MANAGE_EXTERNAL_STORAGE.\nsee this main.qml Component.onClompeted\n")
-                color: Material.accentColor
-                wrapMode: Label.WordWrap
-                anchors.top: dialogLabel.bottom
+        } // HomePage
+
+        Page {
+            id: pageSelectFiles
+            Button {
+                id: selectButton
+                text: qsTr("Import Files (OpenFiles)")
+                anchors.top: parent.top
                 anchors.left: parent.left
                 anchors.leftMargin: 24
-                anchors.right: parent.right
-                anchors.rightMargin: 24
+                anchors.topMargin: 24
+                onClicked: importDialog.open()
             }
+            // Image {
+            //     id: image1
+            //     anchors.top: parent.top
+            //     anchors.right: parent.right
+            //     sourceSize.width: 160
+            //     MouseArea {
+            //         anchors.fill: parent
+            //         onClicked:  {
+            //             image1.source = ""
+            //         }
+            //     }
+            // }
         }
 
         Page {
-            id: pageTextUrl
+            id: pageSaveFiles
+            // ComboBox {
+            //     id: sendSwitch
+            //     model: theModel
+            //     currentIndex: 0
+            //     anchors.top: parent.top // Qt.platform.os === "android"? sendJNISwitch.bottom : parent.top
+            //     anchors.left: parent.left
+            //     anchors.leftMargin: 24
+            //     anchors.topMargin: appWindow.useAltImpl? 32 : 12
+            //     anchors.right: sendButtonWResult.right
+            // }
             Button {
-                id: shareButton
-                text: qsTr("Share Text and Url")
+                id: saveButton
+                text: qsTr("Save File")
                 anchors.top: parent.top
-                anchors.left: parent.left
                 anchors.leftMargin: 24
                 anchors.topMargin: 24
                 onClicked: {
-                    shareUtils.share("Qt","http://qt.io")
+                    // Set FileName before Open
+                    let baseDir = StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
+                    exportDialog.selectedFile = baseDir + "/my-logo.png"
+                    exportDialog.open()
                 }
+
             }
-            Image {
-                id: image1
-                anchors.top: parent.top
-                anchors.right: parent.right
-                sourceSize.width: 160
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked:  {
-                        image1.source = ""
-                    }
-                }
-            }
+
         }
 
         Page {
-            id: pageSend
-            ComboBox {
-                id: sendSwitch
-                model: theModel
-                currentIndex: 0
-                anchors.top: parent.top // Qt.platform.os === "android"? sendJNISwitch.bottom : parent.top
-                anchors.left: parent.left
-                anchors.leftMargin: 24
-                anchors.topMargin: appWindow.useAltImpl? 32 : 12
-                anchors.right: sendButtonWResult.right
-            }
+            id: pageFolder
+
             Button {
-                id: sendButton
-                text: Qt.platform.os === "android"? qsTr("Send File\n(no feedback)") : qsTr("Send File")
-                onClicked: {
-                    if(sendSwitch.currentIndex === index_PNG) {
-                        shareUtils.sendFile(copyFileFromAppDataIntoDocuments(request_NO_RESPONSE_IMAGE), "Send File", "image/png", request_NO_RESPONSE_IMAGE, appWindow.useAltImpl)
-                        return
-                    }
-                    if(sendSwitch.currentIndex === index_JPEG) {
-                        shareUtils.sendFile(copyFileFromAppDataIntoDocuments(request_NO_RESPONSE_JPEG), "Send File", "image/jpeg", request_NO_RESPONSE_JPEG, appWindow.useAltImpl)
-                        return
-                    }
-                    if(sendSwitch.currentIndex === index_DOCX) {
-                        shareUtils.sendFile(copyFileFromAppDataIntoDocuments(request_NO_RESPONSE_DOCX), "Send File", "", request_NO_RESPONSE_DOCX, appWindow.useAltImpl)
-                        return
-                    }
-                    if(sendSwitch.currentIndex === index_PDF) {
-                        shareUtils.sendFile(copyFileFromAppDataIntoDocuments(request_NO_RESPONSE_PDF), "Send File", "application/pdf", request_NO_RESPONSE_PDF, appWindow.useAltImpl)
-                        return
-                    }
-                }
-                anchors.top: sendSwitch.bottom
-                anchors.left: parent.left
-                anchors.leftMargin: 24
-                anchors.topMargin: 24
-            }
-            Button {
-                id: sendButtonWResult
-                text: Qt.platform.os === "android"? qsTr("Send File with Result\n(recommended)") : qsTr("Send File with RequestId\n(recommended)")
-                onClicked: {
-                    if(sendSwitch.currentIndex === index_PNG) {
-                        shareUtils.sendFile(copyFileFromAppDataIntoDocuments(request_SEND_FILE_IMAGE), "Send File", "image/png", request_SEND_FILE_IMAGE, appWindow.useAltImpl)
-                        return
-                    }
-                    if(sendSwitch.currentIndex === index_JPEG) {
-                        shareUtils.sendFile(copyFileFromAppDataIntoDocuments(request_SEND_FILE_JPEG), "Send File", "image/jpeg", request_SEND_FILE_JPEG, appWindow.useAltImpl)
-                        return
-                    }
-                    if(sendSwitch.currentIndex === index_DOCX) {
-                        shareUtils.sendFile(copyFileFromAppDataIntoDocuments(request_SEND_FILE_DOCX), "Send File", "", request_SEND_FILE_DOCX, appWindow.useAltImpl)
-                        return
-                    }
-                    if(sendSwitch.currentIndex === index_PDF) {
-                        shareUtils.sendFile(copyFileFromAppDataIntoDocuments(request_SEND_FILE_PDF), "Send File", "application/pdf", request_SEND_FILE_PDF, appWindow.useAltImpl)
-                        return
-                    }
-                }
-                anchors.top: sendButton.bottom
-                anchors.left: parent.left
-                anchors.leftMargin: 24
-                anchors.topMargin: 24
-            }
-            Image {
-                id: image2
+                id: folderButton
+                text: qsTr("QML FolderDialog")
+
                 anchors.top: parent.top
-                anchors.right: parent.right
-                sourceSize.width: 160
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked:  {
-                        image2.source = ""
-                    }
+                anchors.left: parent.left
+                anchors.leftMargin: 24
+                anchors.topMargin: 24
+                onClicked: {
+                    onClicked: folderDialog.open()
                 }
             }
+
+
         }
 
-        Page {
-            id: pageView
-            ComboBox {
-                id: viewSwitch
-                model: theModel
-                currentIndex: 0
-                anchors.top: parent.top // Qt.platform.os === "android"? viewJNISwitch.bottom : parent.top
-                anchors.left: parent.left
-                anchors.leftMargin: 24
-                anchors.topMargin: appWindow.useAltImpl? 32 : 12
-                anchors.right: viewButtonWResult.right
-            }
-            Button {
-                id: viewButton
-                text: Qt.platform.os === "android"? qsTr("View File\n(no feedback)") : qsTr("View File")
-                onClicked: {
-                    if(viewSwitch.currentIndex === index_PNG) {
-                        shareUtils.viewFile(copyFileFromAppDataIntoDocuments(request_NO_RESPONSE_IMAGE), "Send File", "image/png", request_NO_RESPONSE_IMAGE, appWindow.useAltImpl)
-                        return
-                    }
-                    if(viewSwitch.currentIndex === index_JPEG) {
-                        shareUtils.viewFile(copyFileFromAppDataIntoDocuments(request_NO_RESPONSE_JPEG), "Send File", "image/jpeg", request_NO_RESPONSE_JPEG, appWindow.useAltImpl)
-                        return
-                    }
-                    if(viewSwitch.currentIndex === index_DOCX) {
-                        shareUtils.viewFile(copyFileFromAppDataIntoDocuments(request_NO_RESPONSE_DOCX), "Send File", "", request_NO_RESPONSE_DOCX, appWindow.useAltImpl)
-                        return
-                    }
-                    if(viewSwitch.currentIndex === index_PDF) {
-                        shareUtils.viewFile(copyFileFromAppDataIntoDocuments(request_NO_RESPONSE_PDF), "Send File", "application/pdf", request_NO_RESPONSE_PDF, appWindow.useAltImpl)
-                        return
-                    }
-                }
-                anchors.top: viewSwitch.bottom
-                anchors.left: parent.left
-                anchors.leftMargin: 24
-                anchors.topMargin: 24
-            }
-            Button {
-                id: viewButtonWResult
-                text: Qt.platform.os === "android"? qsTr("View File with Result\n(recommended)") : qsTr("View File with RequestId\n(recommended)")
-                onClicked: {
-                    if(viewSwitch.currentIndex === index_PNG) {
-                        shareUtils.viewFile(copyFileFromAppDataIntoDocuments(request_VIEW_FILE_IMAGE), "View File", "image/png", request_VIEW_FILE_IMAGE, appWindow.useAltImpl)
-                        return
-                    }
-                    if(viewSwitch.currentIndex === index_JPEG) {
-                        shareUtils.viewFile(copyFileFromAppDataIntoDocuments(request_VIEW_FILE_JPEG), "View File", "image/jpeg", request_VIEW_FILE_JPEG, appWindow.useAltImpl)
-                        return
-                    }
-                    if(viewSwitch.currentIndex === index_DOCX) {
-                        shareUtils.viewFile(copyFileFromAppDataIntoDocuments(request_VIEW_FILE_DOCX), "View File", "", request_VIEW_FILE_DOCX, appWindow.useAltImpl)
-                        return
-                    }
-                    if(viewSwitch.currentIndex === index_PDF) {
-                        shareUtils.viewFile(copyFileFromAppDataIntoDocuments(request_VIEW_FILE_PDF), "View File", "application/pdf", request_VIEW_FILE_PDF, appWindow.useAltImpl)
-                        return
-                    }
-                }
-                anchors.top: viewButton.bottom
-                anchors.left: parent.left
-                anchors.leftMargin: 24
-                anchors.topMargin: 24
-            }
-            Button {
-                id: viewButtonCheckMime
-                text: Qt.platform.os === "android"? qsTr("Check MimeType for VIEW") : qsTr("Check MimeType for VIEW\n(not used yet on iOS)")
-                property var theMimeTypes: ["image/png","image/jpeg","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/pdf"]
-                property string mimeType: theMimeTypes[viewSwitch.currentIndex]
-                onClicked: {
-                    var verified = shareUtils.checkMimeTypeView(mimeType)
-                    if(verified) {
-                        popup.labelText = "success:\nApps available to View\n"+mimeType
-                        popup.open()
-                    } else {
-                        popup.labelText = "sorry:\nNO Apps available to View\n"+mimeType
-                        popup.open()
-                    }
-                }
-                anchors.top: viewButtonWResult.bottom
-                anchors.left: parent.left
-                anchors.leftMargin: 24
-                anchors.topMargin: 24
-            }
-            Label {
-                id: fileDialogLabel
-                text: qsTr("View (read/copy) Files using native FileDialog.\nAttention\nAndroid: watch requestCode 1305 in QShareActivity.java onActivityResult()\nIOS: fileUrl must be converted to local file to be used in CPP")
-                color: Material.primaryColor
-                wrapMode: Label.WordWrap
-                anchors.top: viewButtonCheckMime.bottom
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.rightMargin: 24
-                anchors.leftMargin: 24
-                anchors.topMargin: 24
-            }
-
-            // Qt 6.12: FileDialog should work with Android and iOS finally :)
-            FileDialog {
-                id: myFileDialog
-                title: qsTr("Select a File")
-
-                // not in 6.6 selectExisting: true
-
-                // 5.15: selectFolder: false
-                // 6.6: use FolderDialog for Folders
-
-                // 5.15: selectMultiple: true
-
-                // Qt 6.6: fileMode: FileDialog.OpenFile // opens one selected file
-                fileMode: FileDialog.OpenFiles // select and open multiple Files
-                // fileMode: FileDialog.SaveFile // save a file
-
-                // to make it simpler in this example we only deal with the first selected file
-                // Qt 6.12: multi files can be used on Android and iOS
-                // older Qt Versions only worked on Android
-                // new in 6.6:
-                options: FileDialog.ReadOnly // 6.6: then it's not allowed to create directories
-
-                // 5.15: folder: Qt.platform.os === "ios"? shortcuts.pictures:""
-                // 6.6: StandardPaths.standardLocations(StandardPaths.PicturesLocation)[0] gives error StandardPaths is not defined
-                // Qt 6.12: ios seems also to work without PicturesLocation
-                currentFolder: Qt.platform.os === "ios"? StandardPaths.standardLocations(StandardPaths.PicturesLocation)[0] : ""
-                onAccepted: {
-                    // 5.15: fileUrl or fileUrls
-                    // 6.6: selectedFile or selectedFiles
-                    if(selectedFiles.length) {
-                        console.log("we selected: ", selectedFiles[0])
-                        // hint: on IOS the fileUrl must be converted to local file
-                        // to be understood by CPP see shareUtils.verifyFileUrl
-                        if(shareUtils.verifyFileUrl(selectedFiles[0])) {
-                            console.log("YEP: the file exists")
-                            popup.labelText = qsTr("The File exists and can be accessed\n%1").arg(selectedFiles[0])
-                                    + " (" + shareUtils.verifyFileName(selectedFiles[0])+")"
-
-                            popup.open()
-                            // it's up to you to copy the file, display image, etc
-                            // here we only check if File can be accessed or not
-                            return
-                        } else {
-                            if(Qt.platform.os === "ios") {
-                                popup.labelText = qsTr("The File CANNOT be accessed.\n%1").arg(selectedFiles[0])
-                            } else {
-                                // Attention with Spaces or Umlauts in FileName if 5.15.14
-                                // see https://bugreports.qt.io/browse/QTBUG-114435
-                                // and workaround for SPACES: https://bugreports.qt.io/browse/QTBUG-112663
-                                // spaces/umlauts issues should be fixed in 6.6
-
-                                popup.labelText = qsTr("The File CANNOT be accessed.\nFile Names with spaces or Umlauts please wait for Qt 5.15.15\n%1").arg(selectedFiles[0])
-                            }
-                            popup.open()
-                        }
-                    } else {
-                        console.log("no file selected")
-                    }
-                }
-            } // myFileDialog
-            Button {
-                id: fileDialogButton
-                text: qsTr("Select File from FileDialog")
-                anchors.top: fileDialogLabel.bottom
-                anchors.left: parent.left
-                anchors.leftMargin: 24
-                anchors.topMargin: 24
-                onClicked: {
-                    myFileDialog.open()
-                }
-            }
-            FolderDialog {
-                id: myFolderDialog
-                title: qsTr("Select a Folder")
-                onAccepted: {
-                    mySaveFileDialog.selectedFile = myFileDialog.selectedFile
-                    mySaveFileDialog.open()
-                }
-            }
-            Button {
-                id: folderDialogButton
-                text: qsTr("Select Folder from FolderDialog")
-                anchors.top: fileDialogButton.bottom
-                anchors.left: parent.left
-                anchors.leftMargin: 24
-                anchors.topMargin: 24
-                onClicked: {
-                    myFolderDialog.open()
-                }
-            }
-            FileDialog {
-                id: mySaveFileDialog
-                title: qsTr("Save a File into Folder")
-                fileMode: FileDialog.SaveFile
-                onAccepted: {
-                    console.log("we selected: ", selectedFile)
-                }
-            }
-            Button {
-                id: saveFileDialogButton
-                text: qsTr("Save File into Folder")
-                anchors.top: folderDialogButton.bottom
-                anchors.left: parent.left
-                anchors.leftMargin: 24
-                anchors.topMargin: 24
-                onClicked: {
-
-                    // if we do it without an extra FolderDialog before
-                    mySaveFileDialog.selectedFile = "my-logo.png"
-
-
-                    // mySaveFileDialog.selectedFile = shareUtils.urlToLocalFile(myFileDialog.selectedFile)
-                    // console.log("as local file from saveFile dialog:",mySaveFileDialog.selectedFile)
-
-                    //
-
-                    // mySaveFileDialog.open(mySaveFileDialog.selectedFile)
-                    mySaveFileDialog.open()
-                }
-            }
-
-
-            Button {
-                id: servicesButton
-                text: qsTr("QDesktopServices")
-                anchors.top: parent.top
-                anchors.right: parent.right
-                anchors.rightMargin: 24
-                //anchors.topMargin: 24
-                onClicked: {
-                    if(viewSwitch.currentIndex === index_PNG) {
-                        myApp.openUrl(request_NO_RESPONSE_IMAGE)
-                        return
-                    }
-                    if(viewSwitch.currentIndex === index_JPEG) {
-                        myApp.openUrl(request_NO_RESPONSE_JPEG)
-                        return
-                    }
-                    if(viewSwitch.currentIndex === index_DOCX) {
-                        myApp.openUrl(request_NO_RESPONSE_DOCX)
-                        return
-                    }
-                    if(viewSwitch.currentIndex === index_PDF) {
-                        myApp.openUrl(request_NO_RESPONSE_PDF)
-                        return
-                    }
-                }
-            }
-
-            Image {
-                id: image3
-                anchors.top: parent.top
-                anchors.right: parent.right
-                sourceSize.width: 160
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked:  {
-                        image3.source = ""
-                    }
-                }
-            }
-        }
-
-        Page {
-            id: pageEdit
-            ComboBox {
-                id: editSwitch
-                model: theModel
-                currentIndex: 0
-                anchors.top: parent.top // Qt.platform.os === "android"? editJNISwitch.bottom : parent.top
-                anchors.left: parent.left
-                anchors.leftMargin: 24
-                anchors.topMargin: appWindow.useAltImpl? 32 : 12
-                anchors.right: editButtonWResult.right
-            }
-            Button {
-                id: editButton
-                text: Qt.platform.os === "android"? qsTr("Edit File\n(no feedback)") : qsTr("Edit File")
-                onClicked: {
-                    if(editSwitch.currentIndex === index_PNG) {
-                        shareUtils.editFile(copyFileFromAppDataIntoDocuments(request_NO_RESPONSE_IMAGE), "Edit File", "image/png", request_NO_RESPONSE_IMAGE, appWindow.useAltImpl)
-                        return
-                    }
-                    if(editSwitch.currentIndex === index_JPEG) {
-                        shareUtils.editFile(copyFileFromAppDataIntoDocuments(request_NO_RESPONSE_JPEG), "Edit File", "image/jpeg", request_NO_RESPONSE_JPEG, appWindow.useAltImpl)
-                        return
-                    }
-                    if(editSwitch.currentIndex === index_DOCX) {
-                        shareUtils.editFile(copyFileFromAppDataIntoDocuments(request_NO_RESPONSE_DOCX), "Edit File", "", request_NO_RESPONSE_DOCX, appWindow.useAltImpl)
-                        return
-                    }
-                    if(editSwitch.currentIndex === index_PDF) {
-                        shareUtils.editFile(copyFileFromAppDataIntoDocuments(request_NO_RESPONSE_PDF), "Edit File", "application/pdf", request_NO_RESPONSE_PDF, appWindow.useAltImpl)
-                        return
-                    }
-                }
-                anchors.top: editSwitch.bottom
-                anchors.left: parent.left
-                anchors.leftMargin: 24
-                anchors.topMargin: 24
-            }
-            Button {
-                id: editButtonWResult
-                text: Qt.platform.os === "android"? qsTr("Edit File with Result\n(recommended)") : qsTr("Edit File with RequestId\n(recommeded)")
-                onClicked: {
-                    if(editSwitch.currentIndex === index_PNG) {
-                        shareUtils.editFile(copyFileFromAppDataIntoDocuments(request_EDIT_FILE_IMAGE), "Edit File", "image/png", request_EDIT_FILE_IMAGE, appWindow.useAltImpl)
-                        return
-                    }
-                    if(editSwitch.currentIndex === index_JPEG) {
-                        shareUtils.editFile(copyFileFromAppDataIntoDocuments(request_EDIT_FILE_JPEG), "Edit File", "image/jpeg", request_EDIT_FILE_JPEG, appWindow.useAltImpl)
-                        return
-                    }
-                    if(editSwitch.currentIndex === index_DOCX) {
-                        shareUtils.editFile(copyFileFromAppDataIntoDocuments(request_EDIT_FILE_DOCX), "Edit File", "", request_EDIT_FILE_DOCX, appWindow.useAltImpl)
-                        return
-                    }
-                    if(editSwitch.currentIndex === index_PDF) {
-                        shareUtils.editFile(copyFileFromAppDataIntoDocuments(request_EDIT_FILE_PDF), "Edit File", "application/pdf", request_EDIT_FILE_PDF, appWindow.useAltImpl)
-                        return
-                    }
-                }
-                anchors.top: editButton.bottom
-                anchors.left: parent.left
-                anchors.leftMargin: 24
-                anchors.topMargin: 24
-            }
-            Button {
-                id: editButtonCheckMime
-                text: Qt.platform.os === "android"? qsTr("Check MimeType for EDIT") : qsTr("Check MimeType for EDIT\n(not used yet on iOS)")
-                property var theMimeTypes: ["image/png","image/jpeg","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/pdf"]
-                property string mimeType: theMimeTypes[editSwitch.currentIndex]
-                onClicked: {
-                    var verified = shareUtils.checkMimeTypeEdit(mimeType)
-                    if(verified) {
-                        popup.labelText = "success:\nApps available to Edit\n"+mimeType
-                        popup.open()
-                    } else {
-                        popup.labelText = "sorry:\nNO Apps available to Edit\n"+mimeType
-                        popup.open()
-                    }
-                }
-                anchors.top: editButtonWResult.bottom
-                anchors.left: parent.left
-                anchors.leftMargin: 24
-                anchors.topMargin: 24
-            }
-            Image {
-                id: image4
-                anchors.top: parent.top
-                anchors.right: parent.right
-                sourceSize.width: 160
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked:  {
-                        image4.source = ""
-                    }
-                }
-            }
-        }
         Component.onCompleted: {
             // to get access to all files you need a special permission
             // add <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/> to your Manifest
@@ -869,17 +414,13 @@ ApplicationWindow {
 
         Repeater {
             id: tabButtonRepeater
-            model: [qsTr("Home"), qsTr("Text"), qsTr("Send"), qsTr("View"), qsTr("Edit")]
+            model: [qsTr("Home"), qsTr("Select"), qsTr("Save"),qsTr("Folder")]
                 TabButton {
                     text: modelData
                     width: tabBar.width/(tabButtonRepeater.model.length)
                 }
         } // tab repeater
     } // footer
-
-
-
-
 
     // --- WORKFLOW 1: Mehrere Dateien öffnen & intern speichern ---
     FileDialog {
@@ -906,23 +447,13 @@ ApplicationWindow {
         }
     }
 
-    Column {
-        anchors.centerIn: parent
-        spacing: 16
-
-        Button {
-            text: "Dateien importieren (OpenFiles)"
-            onClicked: importDialog.open()
-        }
-
-        Button {
-            text: "Logo speichern (SaveFile)"
-            onClicked: {
-                // Dateinamen vor dem Öffnen vorbelegen
-                let baseDir = StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
-                exportDialog.selectedFile = baseDir + "/my-logo.png"
-                exportDialog.open()
-            }
+    // --- NOT RECOMMENDED ----
+    FolderDialog {
+        id:folderDialog
+        title: "Folder"
+        onAccepted: {
+            //
         }
     }
+
 }
