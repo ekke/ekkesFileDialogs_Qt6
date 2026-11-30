@@ -360,8 +360,7 @@ ApplicationWindow {
                 anchors.topMargin: 24
                 onClicked: {
                     // Set FileName before Open
-                    let baseDir = StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
-                    exportDialog.selectedFile = baseDir + "/my-logo.png"
+                    exportDialog.selectedFile = "my-logo.png"
                     exportDialog.open()
                 }
 
