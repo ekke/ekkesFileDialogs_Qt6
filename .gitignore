@@ -1,4 +1,5 @@
 # C++ objects and libs
+
 *.slo
 *.lo
 *.o
@@ -38,19 +39,27 @@ build/
 target_wrapper.*
 
 # QtCreator
+
 *.autosave
 
-# QtCreator Qml
+#QtCtreator Qml
 *.qmlproject.user
 *.qmlproject.user.*
 
 # QtCreator CMake
 CMakeLists.txt.user*
+*.qm
 
-# QtCreator 4.8< compilation database
-compile_commands.json
+android/local.properties
+
+asset_catalog_compiler.Info.plist
+
+.DS_Store
 
 # QtCreator local machine specific files for imported projects
 *creator.user*
 
+ios_signature.pri
+
 *_qmlcache.qrc
+
