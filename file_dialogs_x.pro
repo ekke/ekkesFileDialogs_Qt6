@@ -20,6 +20,8 @@ OTHER_FILES += data_assets/*.png \
     ios/*.png \
     docs/*.png \
     LICENSE \
+    ios/*.png \
+    ios/Images.xcassets/AppIcon.appiconset/*.*
     COPYRIGHT
 
 RESOURCES += qml.qrc \
@@ -86,6 +88,14 @@ android {
 
 ios {
     QMAKE_INFO_PLIST = ios/Info.plist
+
+    QMAKE_ASSET_CATALOGS = $$PWD/ios/Images.xcassets
+    QMAKE_ASSET_CATALOGS_APP_ICON = "AppIcon"
+
+    ios_artwork.files = $$files($$PWD/ios/iTunesArtwork*.png)
+    QMAKE_BUNDLE_DATA += ios_artwork
+    app_launch_screen.files = $$files($$PWD/ios/MyLaunchScreen.xib)
+    QMAKE_BUNDLE_DATA += app_launch_screen
 
     disable_warning.name = GCC_WARN_64_TO_32_BIT_CONVERSION
     disable_warning.value = NO
