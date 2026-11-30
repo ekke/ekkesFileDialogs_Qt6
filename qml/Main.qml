@@ -456,4 +456,21 @@ ApplicationWindow {
         }
     }
 
+    // Fehler-Listener für C++ FileHelper
+        Connections {
+            target: fileHelper
+
+            function onFileOperationFailed(title, message) {
+                errorDialog.title = title
+                errorDialog.text = message
+                errorDialog.open()
+            }
+        }
+
+        // Native Fehlermeldung (nutzt unter Android/iOS den System-Alert)
+        MessageDialog {
+            id: errorDialog
+            buttons: MessageDialog.Ok
+        }
+
 }

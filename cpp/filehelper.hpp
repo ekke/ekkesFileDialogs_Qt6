@@ -13,6 +13,7 @@
 #include <QUrl>
 #include <QList>
 #include <QString>
+#include <QFileDevice>
 
 class FileHelper : public QObject
 {
@@ -26,7 +27,12 @@ public:
     // Workflow 2: Interne Datei an den vom Nutzer gewählten Ort schreiben
     Q_INVOKABLE bool exportInternalFile(const QString &internalSourcePath, const QUrl &targetUrl);
 
+signals:
+    // Wird ausgelöst, wenn ein Lese-/Schreibvorgang fehlschlägt (z. B. durch MDM-Policy)
+    void fileOperationFailed(const QString &title, const QString &message);
+
 private:
     // Hilfsfunktion für Qt 6.12 (Android content:// vs. iOS/Desktop file://)
     QString urlToQtFilePath(const QUrl &url) const;
+    QString formatFileError(const QFileDevice &file, bool isWriteOperation) const;
 };
