@@ -163,12 +163,15 @@ ApplicationWindow {
     // ######## end of SafeArea stuff #######
     // ######################################
 
+
+    // there are already some files delivered with this example app
+    // in real life apps you will get files from REST servers or so
     property int index_PNG: 0
     property int index_JPEG: 1
     property int index_DOCX: 2
     property int index_PDF: 3
 
-    property var theModel: ["Image (PNG)","Image (JPEG)", "Document (DOCX)", "PDF"]
+    property var theFileExamplesModel: ["Image (PNG)","Image (JPEG)", "Document (DOCX)", "PDF"]
 
 
     SwipeView {
@@ -209,7 +212,7 @@ ApplicationWindow {
             }
             Label {
                 id: dialogLabel
-                text: qsTr("use the native FileDialog from QML.\n")
+                text: qsTr("FileDialog from QML.\n")
                 color: Material.primaryColor
                 wrapMode: Label.WordWrap
                 anchors.top: infoLabel.bottom
@@ -229,6 +232,7 @@ ApplicationWindow {
                 anchors.left: parent.left
                 anchors.leftMargin: 24
                 anchors.topMargin: 24
+                width: 240
                 onClicked: importDialog.open()
             }
             // Image {
@@ -247,23 +251,26 @@ ApplicationWindow {
 
         Page {
             id: pageSaveFiles
-            // ComboBox {
-            //     id: sendSwitch
-            //     model: theModel
-            //     currentIndex: 0
-            //     anchors.top: parent.top // Qt.platform.os === "android"? sendJNISwitch.bottom : parent.top
-            //     anchors.left: parent.left
-            //     anchors.leftMargin: 24
-            //     anchors.topMargin: appWindow.useAltImpl? 32 : 12
-            //     anchors.right: sendButtonWResult.right
-            // }
+            ComboBox {
+                id: selectFileSwitch
+                model: theFileExamplesModel
+                currentIndex: 0
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.leftMargin: 24
+                anchors.topMargin: 48
+                width: 240
+
+            }
 
             Button {
                 id: saveButton
                 text: qsTr("Save File")
-                anchors.top: parent.top
+                anchors.top: selectFileSwitch.bottom
+                anchors.left: parent.left
                 anchors.leftMargin: 24
-                anchors.topMargin: 24
+                anchors.topMargin: 48
+                width: 240
                 property string fileName
                 onClicked: {
                     // Set FileName before Open
@@ -299,6 +306,7 @@ ApplicationWindow {
                 anchors.left: parent.left
                 anchors.leftMargin: 24
                 anchors.topMargin: 24
+                width: 240
                 onClicked: {
                     onClicked: folderDialog.open()
                 }
@@ -330,6 +338,7 @@ ApplicationWindow {
                 anchors.left: parent.left
                 anchors.leftMargin: 24
                 anchors.topMargin: 48
+                width: 240
                 onClicked: {
                     onClicked: {
                         appSettings.lastExportFolder = ""
