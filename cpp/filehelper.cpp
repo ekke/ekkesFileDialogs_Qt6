@@ -55,9 +55,10 @@ QString FileHelper::formatFileError(const QFileDevice &file, bool isWriteOperati
 
 void FileHelper::importFilesToAppStorage(const QList<QUrl> &sourceUrls)
 {
-    // Zielordner: App-interner Datenspeicher (funktioniert auf Android & iOS ohne extra Rechte)
+    // Targetfolder: App-internal Data storage (works on Android & iOS without extra permissions)
     QString appDataDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     QDir().mkpath(appDataDir);
+    qDebug() << "importFilesToAppStorage - " << "appDataDir:" << appDataDir;
 
     QMimeDatabase mimeDb;
 
@@ -65,31 +66,37 @@ void FileHelper::importFilesToAppStorage(const QList<QUrl> &sourceUrls)
         QString sourcePath = urlToQtFilePath(url);
         QFile sourceFile(sourcePath);
 
+        qDebug() << "incoming sourceUrls:";
+        qDebug() << "url: " << url;
+        qDebug() << "sourcePath: " << sourcePath;
+
         if (!sourceFile.open(QIODevice::ReadOnly)) {
-            qWarning() << "Import-Lesefehler:" << sourcePath << sourceFile.error() << sourceFile.errorString();
+            qWarning() << "Import-Read-Error:" << sourcePath << sourceFile.error() << sourceFile.errorString();
             emit fileOperationFailed(
-                QStringLiteral("Import fehlgeschlagen"),
+                QStringLiteral("Import Error"),
                 formatFileError(sourceFile, false)
                 );
             continue;
         }
 
-        // Dateinamen ermitteln:
-        // Auf Android gibt QFileInfo(content://...).fileName() nicht immer den echten Namen zurück,
-        // Qt's QFile::fileName() löst bei content:// jedoch den DisplayName über den ContentResolver auf!
+        // Detect FileNames:
+        // From Android QFileInfo(content://...).fileName() not always gives us the real name,
+        // Qt's QFile::fileName() however for content:// it resoves the DisplayName via the ContentResolver!
 
         QFileInfo fileInfo(sourceFile.fileName());
         QString fileName = fileInfo.fileName();
         if (fileName.isEmpty()) {
-            fileName = QStringLiteral("importierte_datei");
+            fileName = QStringLiteral("imported_file");
         }
 
-        // iOS NFD -> Standard NFC Normalisierung (für Umlaute & Sonderzeichen)
+        // iOS NFD -> Standard NFC Normalisierung (for Umlauts & special characters)
         fileName = fileName.normalized(QString::NormalizationForm_C);
+        qDebug() << "normalized FileName: " << fileName;
 
-        // Prüfen, ob eine Dateiendung fehlt (typisch für manche Android Content-Provider)
+        // Check, if suffix is missed (typical for some Android Content-Provider)
         if (QFileInfo(fileName).suffix().isEmpty()) {
-            // Liest nur den Header der Datei und setzt den Stream danach wieder auf Position 0
+            qDebug() << "suffix missed";
+            // Reads only the File Header and resets the Stream back at Position 0
             QMimeType mimeType = mimeDb.mimeTypeForData(&sourceFile);
             if (mimeType.isValid() && !mimeType.isDefault()) {
                 QString preferredExt = mimeType.preferredSuffix(); // z. B. "jpg", "pdf", "zip"
@@ -100,30 +107,33 @@ void FileHelper::importFilesToAppStorage(const QList<QUrl> &sourceUrls)
         }
 
         QString destPath = appDataDir + QDir::separator() + fileName;
+        qDebug() << "destination path:" << destPath;
 
-        // Im eigenen App-Speicher dürfen bestehende Dateien überschrieben werden
+        // In my own appData, existing files can be overwritten
         if (QFile::exists(destPath)) {
+            qDebug() << "destPath exists and will be removed";
             QFile::remove(destPath);
         }
 
         QFile destFile(destPath);
         if (!destFile.open(QIODevice::WriteOnly)) {
-            qWarning() << "Import-Schreibfehler:" << destPath << destFile.error() << destFile.errorString();
+            qWarning() << "Import-Error:" << destPath << destFile.error() << destFile.errorString();
             emit fileOperationFailed(
-                QStringLiteral("Interner Speicherfehler"),
+                QStringLiteral("Internal Memory error"),
                 formatFileError(destFile, true)
                 );
             sourceFile.close();
             continue;
         }
 
-        // Stream-basiertes Kopieren (schont RAM bei großen Dateien auf Mobilgeräten)
+        // Stream-based Copy (needs less RAM for large files on mobile devices)
         while (!sourceFile.atEnd()) {
             destFile.write(sourceFile.read(65536));
         }
 
         destFile.close();
         sourceFile.close();
+        qDebug() << "all imported files copied, destFile and sourceFile closed";
     }
 }
 
