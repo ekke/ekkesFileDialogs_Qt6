@@ -78,10 +78,14 @@ void FileHelper::importFilesToAppStorage(const QList<QUrl> &sourceUrls)
         // Auf Android gibt QFileInfo(content://...).fileName() nicht immer den echten Namen zurück,
         // Qt's QFile::fileName() löst bei content:// jedoch den DisplayName über den ContentResolver auf!
 
-        QString fileName = QFileInfo(sourceFile.fileName()).fileName();
+        QFileInfo fileInfo(sourceFile.fileName());
+        QString fileName = fileInfo.fileName();
         if (fileName.isEmpty()) {
             fileName = QStringLiteral("importierte_datei");
         }
+
+        // iOS NFD -> Standard NFC Normalisierung (für Umlaute & Sonderzeichen)
+        fileName = fileName.normalized(QString::NormalizationForm_C);
 
         // Prüfen, ob eine Dateiendung fehlt (typisch für manche Android Content-Provider)
         if (QFileInfo(fileName).suffix().isEmpty()) {

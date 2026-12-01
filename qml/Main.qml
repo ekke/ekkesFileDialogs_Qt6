@@ -14,7 +14,8 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Controls.Material
 import QtQuick.Dialogs
-import QtCore // Für StandardPaths
+// For StandardPaths and Settings
+import QtCore
 
 // this app has some support of SafeAreas
 // to learn more about Qt and SafeAreas:
@@ -352,21 +353,36 @@ ApplicationWindow {
             //     anchors.topMargin: appWindow.useAltImpl? 32 : 12
             //     anchors.right: sendButtonWResult.right
             // }
+
             Button {
                 id: saveButton
                 text: qsTr("Save File")
                 anchors.top: parent.top
                 anchors.leftMargin: 24
                 anchors.topMargin: 24
+                property string fileName
                 onClicked: {
                     // Set FileName before Open
-                    exportDialog.selectedFile = "my-logo.png"
+                    fileName = "my-logo.png"
+
+                    // Wenn ein letzter Ordner bekannt ist, diesen als Basis nutzen
+                    if (appSettings.lastExportFolder.toString() !== "") {
+                        exportDialog.currentFolder = appSettings.lastExportFolder
+                        // WICHTIG: Bei gesetztem currentFolder den Dateinamen sauber anhängen
+                        let folderStr = appSettings.lastExportFolder.toString()
+                        if (!folderStr.endsWith("/")) {
+                            folderStr += "/"
+                        }
+                        exportDialog.selectedFile = folderStr + encodeURIComponent(fileName)
+                    } else {
+                        exportDialog.selectedFile = fileName
+                    }
+
                     exportDialog.open()
                 }
+            } // saveButton
 
-            }
-
-        }
+        } // pageSaveFiles
 
         Page {
             id: pageFolder
@@ -382,22 +398,9 @@ ApplicationWindow {
                 onClicked: {
                     onClicked: folderDialog.open()
                 }
-            }
+            } // folderButton
+        } // pageFolder
 
-
-        }
-
-        Component.onCompleted: {
-            // to get access to all files you need a special permission
-            // add <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/> to your Manifest
-            // then ask user to get full access
-            // HINT: if you want to deploy your app via Play Store, you have to ask Google to use this permission
-            // per ex. an app like a FileManager could be valid
-            // if your business app is running inside a MDM, you don't need to ask Google
-            if(Qt.platform.os === "android") {
-                myApp.accessAllFiles()
-            }
-        }
     } // swipeView
 
     footer: TabBar {
@@ -421,32 +424,48 @@ ApplicationWindow {
         } // tab repeater
     } // footer
 
-    // --- WORKFLOW 1: Mehrere Dateien öffnen & intern speichern ---
-    FileDialog {
-        id: importDialog
-        title: "Dateien auswählen"
-        fileMode: FileDialog.OpenFiles
-        nameFilters: ["Bilder & Dokumente (*.png *.jpg *.pdf)", "Alle Dateien (*)"]
-
-        onAccepted: {
-            // selectedFiles ist eine Liste von QUrl-Objekten
-            fileHelper.importFilesToAppStorage(selectedFiles)
-        }
+    Settings {
+        id: appSettings
+        category: "FileDialogs"
+        property url lastExportFolder
+        property url lastImportFolder
     }
+
+    // --- WORKFLOW 1: Mehrere Dateien öffnen & intern speichern ---  
+    FileDialog {
+            id: importDialog
+            title: "Dateien auswählen"
+            fileMode: FileDialog.OpenFiles
+            // we dont need filters
+            // nameFilters: ["Bilder & Dokumente (*.png *.jpg *.pdf)", "Alle Dateien (*)"]
+            currentFolder: appSettings.lastImportFolder
+
+            onAccepted: {
+                // Ordner für das nächste Mal merken
+                if (currentFolder.toString() !== "") {
+                    appSettings.lastImportFolder = currentFolder
+                }
+                // selectedFiles ist eine Liste von QUrl-Objekten
+                fileHelper.importFilesToAppStorage(selectedFiles)
+            }
+        }
 
     // --- WORKFLOW 2: Interne Datei exportieren (SaveFile) ---
     FileDialog {
-        id: exportDialog
-        title: "Datei speichern unter"
-        fileMode: FileDialog.SaveFile
+            id: exportDialog
+            title: "Datei speichern unter"
+            fileMode: FileDialog.SaveFile
 
-        onAccepted: {
-            // selectedFile ist die Ziel-URL (auf Android meist content://..., auf iOS file://...)
-            fileHelper.exportInternalFile("/pfad/zur/internen/my-logo.png", selectedFile)
+            onAccepted: {
+                if (currentFolder.toString() !== "") {
+                    appSettings.lastExportFolder = currentFolder
+                }
+                // selectedFile ist die Ziel-URL (auf Android meist content://..., auf iOS file://...)
+                fileHelper.exportInternalFile("/pfad/zur/internen/my-logo.png", selectedFile)
+            }
         }
-    }
 
-    // --- NOT RECOMMENDED ----
+    // --- NOT really used yet - helpful to go thru folder tree or create folders ----
     FolderDialog {
         id:folderDialog
         title: "Folder"
