@@ -190,83 +190,124 @@ ApplicationWindow {
             id: homePage
             Label {
                 id: titleLabel
+                font.pixelSize: 48
                 text: qsTr("Welcome to ekke's QML FileDialog Example App")
                 wrapMode: Label.WordWrap
                 anchors.top: parent.top
                 anchors.left: parent.left
-                anchors.topMargin: 24
+                anchors.topMargin: 48
                 anchors.leftMargin: 24
                 anchors.right: parent.right
                 anchors.rightMargin: 24
-            }
+                color: Material.primaryColor
+            } // titleLabel
             Label {
                 id: infoLabel
-                text: qsTr("Swipe through Pages or TabBar to Select or Save Files")
+                font.pixelSize: 24
+                text: qsTr("Swipe through Pages or tap on TabBar to Import or Export Files")
                 wrapMode: Label.WordWrap
                 anchors.top: titleLabel.bottom
                 anchors.left: parent.left
+                anchors.topMargin: 48
+                anchors.leftMargin: 24
+                anchors.right: parent.right
+                anchors.rightMargin: 24
+                color: Material.accentColor
+            } // infoLabel
+            Label {
+                id: landscapeLabel
+                font.pixelSize: 16
+                text: qsTr("This is a FileDialog Example App - best use in Portrait mode - not optimized for Landscape mode")
+                wrapMode: Label.WordWrap
+                anchors.top: infoLabel.bottom
+                anchors.left: parent.left
                 anchors.topMargin: 24
                 anchors.leftMargin: 24
                 anchors.right: parent.right
                 anchors.rightMargin: 24
-            }
-            Label {
-                id: dialogLabel
-                text: qsTr("FileDialog from QML.\n")
-                color: Material.primaryColor
-                wrapMode: Label.WordWrap
-                anchors.top: infoLabel.bottom
-                anchors.left: parent.left
-                anchors.leftMargin: 24
-                anchors.right: parent.right
-                anchors.rightMargin: 24
-            }
+            } // landscapeLabel
         } // HomePage
 
         Page {
-            id: pageSelectFiles
-            Button {
-                id: selectButton
-                text: qsTr("Import Files (OpenFiles)")
+            id: pageImportFiles
+            Label {
+                id: importInfoLabel
+                font.pixelSize: 24
+                text: qsTr("Import one or more file(s)")
+                wrapMode: Label.WordWrap
                 anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.topMargin: 48
+                anchors.leftMargin: 24
+                anchors.right: parent.right
+                anchors.rightMargin: 24
+                color: Material.accentColor
+            } // importInfoLabel
+            Button {
+                id: importButton
+                text: qsTr("Import Files (OpenFiles)")
+                anchors.top: importInfoLabel.bottom
                 anchors.left: parent.left
                 anchors.leftMargin: 24
                 anchors.topMargin: 24
                 width: 240
                 onClicked: importDialog.open()
+            } // importButton
+
+            Label {
+                id: importedImageLabel
+                anchors.top: importButton.bottom
+                anchors.left: parent.left
+                anchors.leftMargin: 24
+                anchors.topMargin: 48
+                anchors.right: parent.right
+                anchors.rightMargin: 36
+                text: image1.source
+                wrapMode: Text.WrapAnywhere
+                maximumLineCount: 3
+            } // importedImageLabel
+
+
+            Image {
+                id: image1
+                anchors.top: importedImageLabel.bottom
+                anchors.topMargin: 48
+                anchors.right: parent.right
+                anchors.rightMargin: 48
+                sourceSize.width: 160
             }
-            // Image {
-            //     id: image1
-            //     anchors.top: parent.top
-            //     anchors.right: parent.right
-            //     sourceSize.width: 160
-            //     MouseArea {
-            //         anchors.fill: parent
-            //         onClicked:  {
-            //             image1.source = ""
-            //         }
-            //     }
-            // }
-        }
+        } // pageImportFiles
 
         Page {
-            id: pageSaveFiles
+            id: pageExportFiles
+            Label {
+                id: exportInfoLabel
+                font.pixelSize: 24
+                text: qsTr("Export one selected file")
+                wrapMode: Label.WordWrap
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.topMargin: 48
+                anchors.leftMargin: 24
+                anchors.right: parent.right
+                anchors.rightMargin: 24
+                color: Material.accentColor
+            } // exportInfoLabel
             ComboBox {
-                id: selectFileSwitch
+                id: fileSwitch
                 model: theFileExamplesModel
                 currentIndex: 0
-                anchors.top: parent.top
+                anchors.top: exportInfoLabel.bottom
                 anchors.left: parent.left
                 anchors.leftMargin: 24
                 anchors.topMargin: 48
                 width: 240
-
-            }
+            } // fileSwitch
 
             Button {
-                id: saveButton
-                text: qsTr("Save File")
-                anchors.top: selectFileSwitch.bottom
+                id: exportButton
+                text: qsTr("Export (Save) File")
+                anchors.top: fileSwitch.bottom
                 anchors.left: parent.left
                 anchors.leftMargin: 24
                 anchors.topMargin: 48
@@ -276,35 +317,47 @@ ApplicationWindow {
                     // Set FileName before Open
                     fileName = "my-logo.png"
 
-                    // Wenn ein letzter Ordner bekannt ist, diesen als Basis nutzen
+                    // Last folder is known ? - use as base
                     if (appSettings.lastExportFolder.toString() !== "") {
                         exportDialog.currentFolder = appSettings.lastExportFolder
-                        // WICHTIG: Bei gesetztem currentFolder den Dateinamen sauber anhängen
+                        // ATTENTION: exists currentFolder ? connect fileName correctly
                         let folderStr = appSettings.lastExportFolder.toString()
                         if (!folderStr.endsWith("/")) {
                             folderStr += "/"
                         }
+                        // Attention: without encoding problems with iOS - per ex 'München.png'
                         exportDialog.selectedFile = folderStr + encodeURIComponent(fileName)
                     } else {
                         exportDialog.selectedFile = fileName
                     }
-
                     exportDialog.open()
                 }
-            } // saveButton
-
-        } // pageSaveFiles
+            } // exportButton
+        } // pageExportFiles
 
         Page {
             id: pageFolder
 
-            Button {
-                id: folderButton
-                text: qsTr("QML FolderDialog")
-
+            Label {
+                id: folderInfoLabel
+                font.pixelSize: 24
+                text: qsTr("Navigate or create folders")
+                wrapMode: Label.WordWrap
                 anchors.top: parent.top
                 anchors.left: parent.left
+                anchors.topMargin: 48
                 anchors.leftMargin: 24
+                anchors.right: parent.right
+                anchors.rightMargin: 24
+                color: Material.accentColor
+            } // folderInfoLabel
+
+            Button {
+                id: folderButton
+                text: qsTr("OPEN QML FolderDialog")
+                anchors.top: folderInfoLabel.bottom
+                anchors.right: parent.right
+                anchors.rightMargin: 24
                 anchors.topMargin: 24
                 width: 240
                 onClicked: {
@@ -313,64 +366,87 @@ ApplicationWindow {
             } // folderButton
 
             Label {
-                id: lastExportFolderLabel
+                id: settingsLabel
+                font.pixelSize: 36
+                text: qsTr("APP Settings")
+                wrapMode: Label.WordWrap
                 anchors.top: folderButton.bottom
                 anchors.left: parent.left
-                anchors.leftMargin: 24
                 anchors.topMargin: 48
-                text: qsTr("Last Export Folder: ")+appSettings.lastExportFolder
-            } // lastExportFolderLabel
+                anchors.leftMargin: 24
+                anchors.right: parent.right
+                anchors.rightMargin: 24
+                color: Material.primaryColor
+            } // settingsLabel
 
             Label {
-                id: lastImportFolderLabel
-                anchors.top: lastExportFolderLabel.bottom
+                id: currentFoldersLabel
+                font.pixelSize: 24
+                text: qsTr("Current Folders:")
+                wrapMode: Label.WordWrap
+                anchors.top: settingsLabel.bottom
+                anchors.left: parent.left
+                anchors.topMargin: 24
+                anchors.leftMargin: 24
+                anchors.right: parent.right
+                anchors.rightMargin: 24
+                color: Material.accentColor
+            } // currentFoldersLabel
+
+            Label {
+                id: currentImportFolderLabel
+                anchors.top: currentFoldersLabel.bottom
                 anchors.left: parent.left
                 anchors.leftMargin: 24
-                anchors.topMargin: 48
-                text: qsTr("Last Export Folder: ")+appSettings.lastImportFolder
-            } // lastImportFolderLabel
+                anchors.topMargin: 24
+                text: qsTr("Current Import Folder: ")+appSettings.lastImportFolder
+            } // currentImportFolderLabel
+
+            Label {
+                id: currentExportFolderLabel
+                anchors.top: currentImportFolderLabel.bottom
+                anchors.left: parent.left
+                anchors.leftMargin: 24
+                anchors.topMargin: 36
+                text: qsTr("Current Export Folder: ")+appSettings.lastExportFolder
+            } // currentExportFolderLabel
 
             Button {
                 id: resetFolderSettings
-                text: qsTr("reset Folder Settings")
-
-                anchors.top: lastImportFolderLabel.bottom
-                anchors.left: parent.left
-                anchors.leftMargin: 24
-                anchors.topMargin: 48
+                text: qsTr("RESET Settings")
+                anchors.top: currentExportFolderLabel.bottom
+                anchors.right: parent.right
+                anchors.rightMargin: 24
+                anchors.topMargin: 24
                 width: 240
                 onClicked: {
                     onClicked: {
                         appSettings.lastExportFolder = ""
                         appSettings.lastImportFolder = ""
                     }
-
                 }
             } // resetFolderSettings
         } // pageFolder
-
     } // swipeView
 
     footer: TabBar {
         id: tabBar
         currentIndex: swipeView.currentIndex
-
         anchors.left: parent.left
         anchors.leftMargin: AppState.safeAreaLeft
         anchors.right: parent.right
         anchors.rightMargin: AppState.safeAreaRight
-
         bottomPadding: AppState.safeAreaBottom
 
         Repeater {
             id: tabButtonRepeater
-            model: [qsTr("Home"), qsTr("Select"), qsTr("Save"),qsTr("Folder")]
+            model: [qsTr("Home"), qsTr("Import"), qsTr("Export"),qsTr("Folder")]
                 TabButton {
                     text: modelData
                     width: tabBar.width/(tabButtonRepeater.model.length)
                 }
         } // tab repeater
-    } // footer
+    } // footer tabBar
 
     Settings {
         id: appSettings
@@ -382,9 +458,9 @@ ApplicationWindow {
     // --- WORKFLOW 1: Mehrere Dateien öffnen & intern speichern ---  
     FileDialog {
             id: importDialog
-            title: "Dateien auswählen"
+            title: qsTr("Select and import File(s)")
             fileMode: FileDialog.OpenFiles
-            // we dont need filters
+            // we dont need filters for our filemanager type of app
             // nameFilters: ["Bilder & Dokumente (*.png *.jpg *.pdf)", "Alle Dateien (*)"]
             currentFolder: appSettings.lastImportFolder
 
@@ -393,6 +469,9 @@ ApplicationWindow {
                 if (currentFolder.toString() !== "") {
                     appSettings.lastImportFolder = currentFolder
                 }
+                // Only TEST
+                image1.source = selectedFile
+                //
                 // selectedFiles ist eine Liste von QUrl-Objekten
                 fileHelper.importFilesToAppStorage(selectedFiles)
             }
@@ -401,42 +480,40 @@ ApplicationWindow {
     // --- WORKFLOW 2: Interne Datei exportieren (SaveFile) ---
     FileDialog {
             id: exportDialog
-            title: "Datei speichern unter"
+            title: qsTr("Save File to...")
             fileMode: FileDialog.SaveFile
-
             onAccepted: {
                 if (currentFolder.toString() !== "") {
                     appSettings.lastExportFolder = currentFolder
                 }
-                // selectedFile ist die Ziel-URL (auf Android meist content://..., auf iOS file://...)
+                // selectedFile is Target-URL (on Android normaly content://..., on iOS file://...)
                 fileHelper.exportInternalFile("/pfad/zur/internen/my-logo.png", selectedFile)
             }
-        }
+        } // exportDialog
 
     // --- NOT really used yet - helpful to go thru folder tree or create folders ----
     FolderDialog {
         id:folderDialog
-        title: "Folder"
+        title: qsTr("Folder")
         onAccepted: {
             //
         }
     }
 
-    // Fehler-Listener für C++ FileHelper
+    // Error-Listener for C++ FileHelper
         Connections {
             target: fileHelper
-
             function onFileOperationFailed(title, message) {
                 errorDialog.title = title
                 errorDialog.text = message
                 errorDialog.open()
             }
-        }
+        } // connections
 
-        // Native Fehlermeldung (nutzt unter Android/iOS den System-Alert)
+        // Native Error Message (uses on Android/iOS native System-Alert)
         MessageDialog {
             id: errorDialog
             buttons: MessageDialog.Ok
-        }
+        } // errorDialog
 
 }
