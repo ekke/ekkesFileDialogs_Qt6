@@ -399,6 +399,41 @@ ApplicationWindow {
                     onClicked: folderDialog.open()
                 }
             } // folderButton
+
+            Label {
+                id: lastExportFolderLabel
+                anchors.top: folderButton.bottom
+                anchors.left: parent.left
+                anchors.leftMargin: 24
+                anchors.topMargin: 48
+                text: qsTr("Last Export Folder: ")+appSettings.lastExportFolder
+            } // lastExportFolderLabel
+
+            Label {
+                id: lastImportFolderLabel
+                anchors.top: lastExportFolderLabel.bottom
+                anchors.left: parent.left
+                anchors.leftMargin: 24
+                anchors.topMargin: 48
+                text: qsTr("Last Export Folder: ")+appSettings.lastImportFolder
+            } // lastImportFolderLabel
+
+            Button {
+                id: resetFolderSettings
+                text: qsTr("reset Folder Settings")
+
+                anchors.top: lastImportFolderLabel.bottom
+                anchors.left: parent.left
+                anchors.leftMargin: 24
+                anchors.topMargin: 48
+                onClicked: {
+                    onClicked: {
+                        appSettings.lastExportFolder = ""
+                        appSettings.lastImportFolder = ""
+                    }
+
+                }
+            } // resetFolderSettings
         } // pageFolder
 
     } // swipeView
