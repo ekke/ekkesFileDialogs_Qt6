@@ -28,42 +28,26 @@ ApplicationWindow {
     height: 480
     title: qsTr("QML FileDialog Examples")
 
-    // S I Z E   A N D   O R I E N T A T I O N
-    // QML Singleton AppState has no access to Screen.orientation
-    // or ApplicationWindow width and height
-    // We need these values from other Pages, Popups,...
-    // So we watch it here and set the corresponding values in AppState
+    // ########################################
+    // ######## begin of SafeArea stuff #######
+    // this app supports Qt SafeAreas / iOS notches / Android edge-to-edge
+    // see all the datails and examples in ekkesTestStatusBar app
     onWidthChanged: {
         AppState.appWidth = width
     }
     onHeightChanged: {
         AppState.appHeight = height
     }
-    // Portrait Qt.PortraitOrientation: 1
-    // Landscape Qt.LandscapeOrientation: 2
-    // Portrait Invers Qt.InvertedPortraitOrientation: 4
-    // Landscape Invers Qt.InvertedLandscapeOrientation: 8
-    // Hint: on iOS inverted is only working on 6.9.2+
-    // see QTBUG-137249
     Screen.onOrientationChanged: {
         console.log("appWindow Screen.Orientation Changed: ",
                             Screen.orientation)
         AppState.appOrientation = Screen.orientation
     }
-    // F L A G S
-    // NoTitleBarBackgroundHint needed for macOS
-    // don't forget to set QT.Window
-    // see discussions at QTBUG-135808
     flags: Qt.Window | Qt.ExpandedClientAreaHint | Qt.NoTitleBarBackgroundHint
-
-    // S A F E    A R E A
-    // see also discussions about Expanded Client Areas: QTBUG-135808
     onSafeAreaMarginsChanged: {
         console.log("appWindow onSafeAreaMarginsChanged")
         safeAreaTimer.start()
     }
-    // without using the timer we won't get correct SafeArea margins
-    // when rotating the device on Android or iOS
     Timer {
         id: safeAreaTimer
         repeat: false
@@ -72,43 +56,15 @@ ApplicationWindow {
             appWindow.updateSafeArea()
         }
     } // safeAreaTimer
-
-    // C O N F I G   A N D   S E T T I N G S
-
-    property int myStatusbarCholorScheme : Qt.ColorScheme.Dark
-
-    // COLORIZE non safe areas
-    // Hint: header toolbar uses default background Material.primaryColor
-    // see below headerToolbarBackground HowTo set Toolbar different to StatusBar
-
-    // nonSafeAreaStatusBarColor only is in-use if you don't have a header Toolbar
-    // per ex. with TabBar or custom toolbars or 'none'
-    // with ToolBar in header we can set background different to StatusBar
     property color headerToolBarColor: Qt.lighter(Material.primaryColor, 1.1)
-
     // Our defaults will colorize all non Safe Areas same:
     property color nonSafeAreaStatusBarColor: Material.primaryColor
     property color nonSafeAreaBottomColor: Material.primaryColor
     property color nonSafeAreaLeftColor: Material.primaryColor
     property color nonSafeAreaRightColor: Material.primaryColor
-
-    // TOOLBAR, TABBAR or nothing
-    // a simple switch to test different situations / configurations
-    // perhaps later we'll add more...
-    // see headerLoader and footerLoader below
-    // "none" | "toolbar" | "tabbar"
-    property string headerType: "none" // "toolbar"// "toolbar" // "tabbar" //
-    // "none" | "toolbar"
+    property string headerType: "none" // "toolbar" // "tabbar"
     property string footerType: "toolbar" // "none"
 
-    // PADDINGS
-    // set one or more paddings to 0,
-    // if you need access to the non safe areas
-    // then you're responsible to respect non safe areas ...
-    // if you rely on all values from SafeArea without changes
-    // you can leave the paddings as-is
-    // if you adjust the reported values as I do in AppState (QML Singleton)
-    // calculate the paddings:
     topPadding: AppState.safeAreaTop +
                 ( headerType === "toolbar" ? 48
                                            : headerType === "tabbar" ? 48
@@ -118,38 +74,14 @@ ApplicationWindow {
                                               : 0 )
     leftPadding: AppState.safeAreaLeft
     rightPadding: AppState.safeAreaRight
-
-    // Hint: In Android Portrait the NavigationBar is part of SafeAreaBottom
-        // and in Landscape SafeAreaLeft or Right
-        // ATM no special handling here
-
-    // B A C K G R O U N D
-    // we don't need to do anything with the background,
-    // if a TabBar Control is used and the System StatusBar
-    // should be colorized and use same background.
-
-    // expandedClientAreasBackground is the background of
-    // the expanded area covering StatusBar, headerToolBar
-    // and all non-Safe-Areas on Left, Right, Bottom
     background: Rectangle {
         id: expandedClientAreasBackground
-
-        // non-safe area: System StatusBar
-        // you must colorize System StatusBar by yourself if no headerToolBar used
-        // using a ToolBar in header the ToolBar is responsible
-        // to colorize ToolBar and SystemStatusBar (see headerToolbarBackground)
-        // Hint: on ios in Landscape there's no SystemStatusBar
         Rectangle {
             id: nonSafeStatusBarBackground
             width: parent.width
             height: AppState.safeAreaTop
             color: appWindow.nonSafeAreaStatusBarColor
         } // nonSafeStatusBarBackground
-
-        // bottom non-safe area
-        // probably not on Android in Landscape
-        // Android in Portrait shows virtual keys
-        // on ios at bottom: always the line to drag the App
         Rectangle {
             id: nonSafeBottomBackground
             anchors.bottom: parent.bottom
@@ -157,9 +89,6 @@ ApplicationWindow {
             height: AppState.safeAreaBottom
             color: appWindow.nonSafeAreaBottomColor
         } // nonSafeBottomBackground
-
-        // left side non-safe area
-        // normally only visible in landscape
         Rectangle {
             id: nonSafeLeftBackground
             anchors.top: parent.top
@@ -169,9 +98,6 @@ ApplicationWindow {
             height: parent.height //- AppState.safeAreaTop - AppState.safeAreaBottom
             color: appWindow.nonSafeAreaLeftColor
         } // nonSafeLeftBackground
-
-        // right side non-safe area
-        // normally only visible in landscape
         Rectangle {
             id: nonSafeRightBackground
             anchors.top: parent.top
@@ -181,19 +107,8 @@ ApplicationWindow {
             height: parent.height - AppState.safeAreaTop - AppState.safeAreaBottom
             color: appWindow.nonSafeAreaRightColor
         } // nonSafeRightBackground
-
         // adjust position, size and colors of Rectangles above to fit into your design
     } // expandedClientAreasBackground rectangles
-
-
-    // switching styleHint doesn't work reliable without the timer
-    // curios: switch from Dark (white text) to Light (black text)
-    // works well for Statusbar and ToolBar
-    // switch from Light to Black
-    // Statusbar gets white text again, Toolbar not ????
-    // Hiding/showing ToolBar fixes this
-    // so as workaround switch to 'none' and back to 'toolbar'
-    // there's a short flicker TODO
     Timer {
         id: styleHintsTimer
         repeat: false
@@ -212,10 +127,8 @@ ApplicationWindow {
         AppState.appWidth = width
         AppState.appHeight = height
         AppState.appOrientation = Screen.orientation
-
         AppState.screenSize = myScreenSize
     }
-
     // SETS NON SAFE AREAS in AppState (QML SINGLETON)
         // SafeArea values belong to ApplicationWindow
     function updateSafeArea() {
@@ -226,21 +139,11 @@ ApplicationWindow {
         AppState.safeAreaRightOrigin = m.right
         AppState.safeAreaBottomOrigin = m.bottom
         //
-        console.log("safe TBLR",AppState.safeAreaTop,AppState.safeAreaBottom,AppState.safeAreaLeft,AppState.safeAreaRight)
-        console.log("appWindow padding TBLR",appWindow.topPadding, appWindow.bottomPadding, appWindow.leftPadding, appWindow.rightPadding)
+        // console.log("safe TBLR",AppState.safeAreaTop,AppState.safeAreaBottom,AppState.safeAreaLeft,AppState.safeAreaRight)
+        // console.log("appWindow padding TBLR",appWindow.topPadding, appWindow.bottomPadding, appWindow.leftPadding, appWindow.rightPadding)
     }
-
     Component.onCompleted: {
-            console.log("appWindow Component onCompleted, init size, orientation, SafeArea")
-            // set initial values for size, orientation, SafeArea and colorScheme in AppState Singleton
             initSizeAndOrientation()
-            // our default Material.primary color is Teal,
-            // used as background for System StatusBar
-            // Teal needs white textcolor, so ColorScheme Dark is set
-            // see materialButton and myMaterialMenu to test other colors
-            // Qt 6.10.1: without the Timer it seems to work on Android,
-            // but not always on iOS to set the colorScheme
-            // Application.styleHints.colorScheme = appWindow.myStatusbarCholorScheme
             styleHintsTimer.start()
             updateSafeArea()
         } // onCompleted
@@ -257,7 +160,8 @@ ApplicationWindow {
         onMyScreenSizeChanged: {
             AppState.screenSize = myScreenSize
         }
-    // ######## end of SafeAreas #######
+    // ######## end of SafeArea stuff #######
+    // ######################################
 
     property int index_PNG: 0
     property int index_JPEG: 1
