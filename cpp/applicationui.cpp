@@ -68,7 +68,7 @@ void ApplicationUI::copyAssetsToAPPData() {
         }
     }
 #endif
-    // as next we create a /my_share_files subdirectory to store our example files from assets
+    // as next we create a /my_files subdirectory to store our example files from assets
     mAppDataFilesPath = appDataRoot.append("/my_files");
     if (!QDir(mAppDataFilesPath).exists()) {
         if (QDir("").mkpath(mAppDataFilesPath)) {
@@ -78,6 +78,10 @@ void ApplicationUI::copyAssetsToAPPData() {
             return;
         }
     }
+
+    // provide the path with examples to filehelper
+    mFileHelper->setAppDataFilesPath(mAppDataFilesPath);
+
     // now copy files from assets to APP DATA /my_files
     // if not existing
     // in real-world app you would download files from a server or so

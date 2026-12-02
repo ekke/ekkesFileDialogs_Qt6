@@ -313,15 +313,14 @@ ApplicationWindow {
                 anchors.leftMargin: 24
                 anchors.topMargin: 48
                 width: 240
+
+
                 // we know and display the new fileName
                 // FileName must be set as selectedFile before Open Dialog
-                // we cannot use currentFolder on Android, iOS (see hints below)
-                property string fileName
                 onClicked: {
-                    // TODO fix for test pnly
-                    fileName = "my-logo.png"
-
-                    exportDialog.selectedFile = fileName
+                    // TODO TEST
+                    exportDialog.selectedFile = "/qt-logo.png"
+                    exportDialog.sourcepath = fileHelper.myTestFile()
 
                     exportDialog.open()
                 }
@@ -397,8 +396,9 @@ ApplicationWindow {
             id: importDialog
             title: qsTr("Select and import File(s)")
             fileMode: FileDialog.OpenFiles
-            // currentFolder not used !
-            // we dont need filters for apps like filemanager
+            // currentFolder: not used ! see hint above
+
+            // we dont need nameFilters for apps like filemanager
             // could make sense to find only images in some kind of app
             // nameFilters: ["Photos & Documents (*.png *.jpg *.pdf)", "All Files (*)"]
 
@@ -417,11 +417,18 @@ ApplicationWindow {
             id: exportDialog
             title: qsTr("Save File to...")
             fileMode: FileDialog.SaveFile
+
+            // this is the sourcepath - the file which should be copied to...
+            property string sourcepath
+
             onAccepted: {
-                // selectedFile is Target-URL (on Android normaly content://..., on iOS file://...)
+                // selectedFile gets FileName first,
+                // then here the Target-URL
+                // (on Android normaly content://..., on iOS file://...)
 
                 // TODO TEST
-                fileHelper.exportInternalFile("/my/path/my-logo.png", selectedFile)
+
+                fileHelper.exportInternalFile(sourcepath, selectedFile)
             }
         } // exportDialog
 

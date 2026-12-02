@@ -21,11 +21,16 @@ class FileHelper : public QObject
 public:
     explicit FileHelper(QObject *parent = nullptr);
 
-    // Workflow 1: Mehrere Dateien in den App-Speicher kopieren
+    // Workflow 1: copy one or more files to internal appData
     Q_INVOKABLE void importFilesToAppStorage(const QList<QUrl> &sourceUrls);
 
-    // Workflow 2: Interne Datei an den vom Nutzer gewählten Ort schreiben
+    // Workflow 2: Internal file writing to path user has selected
     Q_INVOKABLE bool exportInternalFile(const QString &internalSourcePath, const QUrl &targetUrl);
+
+    // appData for my_files (with 4 files to start testing)
+    void setAppDataFilesPath(const QString &appDataFilesPath);
+    Q_INVOKABLE QString myTestFile();
+
 
 signals:
     // Wird ausgelöst, wenn ein Lese-/Schreibvorgang fehlschlägt (z. B. durch MDM-Policy)
@@ -35,4 +40,5 @@ private:
     // Hilfsfunktion für Qt 6.12 (Android content:// vs. iOS/Desktop file://)
     QString urlToQtFilePath(const QUrl &url) const;
     QString formatFileError(const QFileDevice &file, bool isWriteOperation) const;
+    QString mAppDataFilesPath;
 };

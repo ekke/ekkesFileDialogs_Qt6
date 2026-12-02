@@ -22,6 +22,17 @@
 
 FileHelper::FileHelper(QObject *parent) : QObject(parent) {}
 
+void FileHelper::setAppDataFilesPath(const QString &appDataFilesPath)
+{
+    mAppDataFilesPath = appDataFilesPath;
+    qDebug() << "our appDataFiles path" << appDataFilesPath;
+}
+
+QString FileHelper::myTestFile()
+{
+    return mAppDataFilesPath+"/qt-logo.png";
+}
+
 QString FileHelper::urlToQtFilePath(const QUrl &url) const
 {
     // Qt 6.12 Standard for file:// and qrc://
