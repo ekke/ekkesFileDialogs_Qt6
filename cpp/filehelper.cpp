@@ -24,12 +24,12 @@ FileHelper::FileHelper(QObject *parent) : QObject(parent) {}
 
 QString FileHelper::urlToQtFilePath(const QUrl &url) const
 {
-    // Qt 6.12 Standard für file:// und qrc://
+    // Qt 6.12 Standard for file:// and qrc://
     if (url.isLocalFile() || url.scheme() == QLatin1String("qrc")) {
         return QQmlFile::urlToLocalFileOrQrc(url);
     }
-    // Für Android content://-URIs liefert urlToLocalFileOrQrc() einen leeren String.
-    // QFile öffnet content://-URIs direkt über toString().
+    // For ANDROID content://-URIs provides urlToLocalFileOrQrc() an empty String.
+    // QFile opens content://-URIs directly using toString().
     return url.toString();
 }
 
