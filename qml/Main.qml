@@ -315,26 +315,14 @@ ApplicationWindow {
                 width: 240
                 // we know and display the new fileName
                 // FileName must be set as selectedFile before Open Dialog
-                // if there exists the current Folder, we construct selectedFile
-                // as -currentFolder- and -fileName-
-                // else we use only fileName and FileDialog constructs something
+                // we cannot use currentFolder on Android, iOS (see hints below)
                 property string fileName
                 onClicked: {
                     // TODO fix for test pnly
                     fileName = "my-logo.png"
 
-                    // Last folder is known ? - use as base
-                    if (appSettings.lastExportFolder.toString() !== "") {
-                        exportDialog.currentFolder = appSettings.lastExportFolder
-                        let folderStr = appSettings.lastExportFolder.toString()
-                        if (!folderStr.endsWith("/")) {
-                            folderStr += "/"
-                        }
-                        // Attention: without encoding problems with iOS - per ex 'München.png'
-                        exportDialog.selectedFile = folderStr + encodeURIComponent(fileName)
-                    } else {
-                        exportDialog.selectedFile = fileName
-                    }
+                    exportDialog.selectedFile = fileName
+
                     exportDialog.open()
                 }
             } // exportButton
@@ -369,68 +357,6 @@ ApplicationWindow {
                     onClicked: folderDialog.open()
                 }
             } // folderButton
-
-            Label {
-                id: settingsLabel
-                font.pixelSize: 36
-                text: qsTr("APP Settings")
-                wrapMode: Label.WordWrap
-                anchors.top: folderButton.bottom
-                anchors.left: parent.left
-                anchors.topMargin: 48
-                anchors.leftMargin: 24
-                anchors.right: parent.right
-                anchors.rightMargin: 24
-                color: Material.primaryColor
-            } // settingsLabel
-
-            Label {
-                id: currentFoldersLabel
-                font.pixelSize: 24
-                text: qsTr("Current Folders:")
-                wrapMode: Label.WordWrap
-                anchors.top: settingsLabel.bottom
-                anchors.left: parent.left
-                anchors.topMargin: 24
-                anchors.leftMargin: 24
-                anchors.right: parent.right
-                anchors.rightMargin: 24
-                color: Material.accentColor
-            } // currentFoldersLabel
-
-            Label {
-                id: currentImportFolderLabel
-                anchors.top: currentFoldersLabel.bottom
-                anchors.left: parent.left
-                anchors.leftMargin: 24
-                anchors.topMargin: 24
-                text: qsTr("Current Import Folder: ")+appSettings.lastImportFolder
-            } // currentImportFolderLabel
-
-            Label {
-                id: currentExportFolderLabel
-                anchors.top: currentImportFolderLabel.bottom
-                anchors.left: parent.left
-                anchors.leftMargin: 24
-                anchors.topMargin: 36
-                text: qsTr("Current Export Folder: ")+appSettings.lastExportFolder
-            } // currentExportFolderLabel
-
-            Button {
-                id: resetFolderSettings
-                text: qsTr("RESET Settings")
-                anchors.top: currentExportFolderLabel.bottom
-                anchors.right: parent.right
-                anchors.rightMargin: 24
-                anchors.topMargin: 24
-                width: 240
-                onClicked: {
-                    onClicked: {
-                        appSettings.lastExportFolder = ""
-                        appSettings.lastImportFolder = ""
-                    }
-                }
-            } // resetFolderSettings
         } // pageFolder
     } // swipeView
 
@@ -453,14 +379,6 @@ ApplicationWindow {
                 }
         } // tab repeater
     } // footer tabBar
-
-    // S E T T I N G S
-    Settings {
-        id: appSettings
-        category: "FileDialogs"
-        property url lastExportFolder
-        property url lastImportFolder
-    }
 
     // *** D I A L O G E ***
 
@@ -500,11 +418,10 @@ ApplicationWindow {
             title: qsTr("Save File to...")
             fileMode: FileDialog.SaveFile
             onAccepted: {
-                if (currentFolder.toString() !== "") {
-                    appSettings.lastExportFolder = currentFolder
-                }
                 // selectedFile is Target-URL (on Android normaly content://..., on iOS file://...)
-                fileHelper.exportInternalFile("/pfad/zur/internen/my-logo.png", selectedFile)
+
+                // TODO TEST
+                fileHelper.exportInternalFile("/my/path/my-logo.png", selectedFile)
             }
         } // exportDialog
 
