@@ -243,6 +243,7 @@ ApplicationWindow {
                 anchors.rightMargin: 24
                 color: Material.accentColor
             } // importInfoLabel
+            // #### IMPORT BUTTON ####
             Button {
                 id: importButton
                 text: qsTr("Import Files (OpenFiles)")
@@ -303,7 +304,7 @@ ApplicationWindow {
                 anchors.topMargin: 48
                 width: 240
             } // fileSwitch
-
+            // #### EXPORT BUTTON ####
             Button {
                 id: exportButton
                 text: qsTr("Export (Save) File")
@@ -312,15 +313,19 @@ ApplicationWindow {
                 anchors.leftMargin: 24
                 anchors.topMargin: 48
                 width: 240
+                // we know and display the new fileName
+                // FileName must be set as selectedFile before Open Dialog
+                // if there exists the current Folder, we construct selectedFile
+                // as -currentFolder- and -fileName-
+                // else we use only fileName and FileDialog constructs something
                 property string fileName
                 onClicked: {
-                    // Set FileName before Open
+                    // TODO fix for test pnly
                     fileName = "my-logo.png"
 
                     // Last folder is known ? - use as base
                     if (appSettings.lastExportFolder.toString() !== "") {
                         exportDialog.currentFolder = appSettings.lastExportFolder
-                        // ATTENTION: exists currentFolder ? connect fileName correctly
                         let folderStr = appSettings.lastExportFolder.toString()
                         if (!folderStr.endsWith("/")) {
                             folderStr += "/"
@@ -351,7 +356,7 @@ ApplicationWindow {
                 anchors.rightMargin: 24
                 color: Material.accentColor
             } // folderInfoLabel
-
+            // #### FOLDER BUTTON ####
             Button {
                 id: folderButton
                 text: qsTr("OPEN QML FolderDialog")
@@ -429,6 +434,7 @@ ApplicationWindow {
         } // pageFolder
     } // swipeView
 
+    // F O O T E R    T A B S
     footer: TabBar {
         id: tabBar
         currentIndex: swipeView.currentIndex
@@ -448,6 +454,7 @@ ApplicationWindow {
         } // tab repeater
     } // footer tabBar
 
+    // S E T T I N G S
     Settings {
         id: appSettings
         category: "FileDialogs"
@@ -455,29 +462,39 @@ ApplicationWindow {
         property url lastImportFolder
     }
 
-    // --- WORKFLOW 1: Mehrere Dateien öffnen & intern speichern ---  
+    // *** D I A L O G E ***
+
+    // Hint: property currentFolder on mobile
+    // On mobile platforms, the iOS UIDocumentPicker and the Android Storage Access Framework
+    // handle the task of remembering the most recently opened folder (e.g. iCloud Drive,
+    // Downloads or Google Drive) entirely automatically at system level.
+    // Apps iares only granted temporary access to the selected file
+    // (content:// on Android or the security-scoped URL on iOS), and in the SaveFile dialogue,
+    // it is sufficient simply to specify the desired default filename
+    // (e.g. selectedFile: ‘my-logo.png’).
+
+    // --- WORKFLOW 1: Open multi files & save on internal appData ---
+    // I M P O R T   D I A L O G
     FileDialog {
             id: importDialog
             title: qsTr("Select and import File(s)")
             fileMode: FileDialog.OpenFiles
-            // we dont need filters for our filemanager type of app
-            // nameFilters: ["Bilder & Dokumente (*.png *.jpg *.pdf)", "Alle Dateien (*)"]
-            currentFolder: appSettings.lastImportFolder
+            // currentFolder not used !
+            // we dont need filters for apps like filemanager
+            // could make sense to find only images in some kind of app
+            // nameFilters: ["Photos & Documents (*.png *.jpg *.pdf)", "All Files (*)"]
 
             onAccepted: {
-                // Ordner für das nächste Mal merken
-                if (currentFolder.toString() !== "") {
-                    appSettings.lastImportFolder = currentFolder
-                }
-                // Only TEST
+                // TODO Only TEST
                 image1.source = selectedFile
                 //
-                // selectedFiles ist eine Liste von QUrl-Objekten
+                // selectedFiles is a list of QUrl-Objects
                 fileHelper.importFilesToAppStorage(selectedFiles)
             }
         }
 
-    // --- WORKFLOW 2: Interne Datei exportieren (SaveFile) ---
+    // --- WORKFLOW 2: Interne Datei exportieren (SaveFile to mobile device) ---
+    // E X P O R T   D I A LO G
     FileDialog {
             id: exportDialog
             title: qsTr("Save File to...")
@@ -492,6 +509,7 @@ ApplicationWindow {
         } // exportDialog
 
     // --- NOT really used yet - helpful to go thru folder tree or create folders ----
+    // F O L D E R   D I A L O G
     FolderDialog {
         id:folderDialog
         title: qsTr("Folder")
@@ -500,6 +518,7 @@ ApplicationWindow {
         }
     }
 
+    // E R R O R   H A N D L I N G
     // Error-Listener for C++ FileHelper
         Connections {
             target: fileHelper
