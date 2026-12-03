@@ -77,7 +77,7 @@ void FileHelper::importFilesToAppStorage(const QList<QUrl> &sourceUrls)
     // Targetfolder: App-internal Data storage (works on Android & iOS without extra permissions)
     QString appDataDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     QDir().mkpath(appDataDir);
-    qDebug() << "importFilesToAppStorage - " << "appDataDir:" << appDataDir;
+    qDebug() << "IMPORT FILES (" << sourceUrls.size() << ") to appDataDir:" << appDataDir;
 
     QMimeDatabase mimeDb;
 

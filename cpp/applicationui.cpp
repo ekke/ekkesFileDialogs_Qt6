@@ -45,6 +45,7 @@ ApplicationUI::ApplicationUI(QObject *parent) : QObject(parent), mFileHelper(new
     copyAssetsToAPPData();
 }
 
+// partly old stuff - will be changed soon into QML_SINGLETON
 void ApplicationUI::addContextProperty(QQmlContext *context)
 {
     // ApplicationUI*
@@ -113,17 +114,6 @@ void ApplicationUI::copyAssetsToAPPData() {
         }
         qDebug() << "copied the PDF from Assets to APP DATA";
     }
-
-    // now create the working dir if not exists
-#if defined (Q_OS_IOS)
-    QString docLocationRoot = QStandardPaths::standardLocations(QStandardPaths::DocumentsLocation).value(0);
-    qDebug() << "iOS: QStandardPaths::DocumentsLocation: " << docLocationRoot;
-#elif defined(Q_OS_ANDROID)
-    QString docLocationRoot = QStandardPaths::standardLocations(QStandardPaths::AppDataLocation).value(0);
-    qDebug() << "Android: QStandardPaths::AppDataLocation: " << docLocationRoot;
-#else
-    QString docLocationRoot = QStandardPaths::standardLocations(QStandardPaths::DocumentsLocation).value(0);
-#endif
 
 }
 

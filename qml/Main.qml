@@ -217,7 +217,7 @@ ApplicationWindow {
             Label {
                 id: landscapeLabel
                 font.pixelSize: 16
-                text: qsTr("This is a FileDialog Example App - best use in Portrait mode - not optimized for Landscape mode")
+                text: qsTr("This is a FileDialog Example App\nbest use in Portrait mode\nnot optimized yet for SwipeView in Landscape mode\n...normaly using StackView ;-)\nHAVE FUN - ekke :)")
                 wrapMode: Label.WordWrap
                 anchors.top: infoLabel.bottom
                 anchors.left: parent.left
@@ -225,6 +225,7 @@ ApplicationWindow {
                 anchors.leftMargin: 24
                 anchors.right: parent.right
                 anchors.rightMargin: 24
+                maximumLineCount: 6
             } // landscapeLabel
         } // HomePage
 
