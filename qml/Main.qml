@@ -315,6 +315,7 @@ ApplicationWindow {
                 width: 240
                 // we know and display the new fileName
                 // FileName must be set as selectedFile before Open Dialog
+                // fileName example (current index 0 Combo): /qt-logo.png
                 onClicked: {
                     // TEST
                     console.log("Combo Box, index: ",fileSwitch.currentIndex,": ",fileSwitch.currentValue)
@@ -322,7 +323,7 @@ ApplicationWindow {
                     exportDialog.selectedFile = appWindow.theFileExamplesModel[fileSwitch.currentIndex]
                     console.log("the selected file",exportDialog.selectedFile)
 
-                    exportDialog.sourcepath = fileHelper.myTestFile()
+                    exportDialog.sourcepath = fileHelper.mySourceFile4Export(fileSwitch.currentValue)
 
                     exportDialog.open()
                 }

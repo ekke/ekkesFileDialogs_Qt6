@@ -29,7 +29,7 @@ public:
 
     // appData for my_files (with 4 files to start testing)
     void setAppDataFilesPath(const QString &appDataFilesPath);
-    Q_INVOKABLE QString myTestFile();
+    Q_INVOKABLE QString mySourceFile4Export(const QString &fileName);
 
 
 signals:

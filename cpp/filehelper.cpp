@@ -28,9 +28,17 @@ void FileHelper::setAppDataFilesPath(const QString &appDataFilesPath)
     qDebug() << "our appDataFiles path" << appDataFilesPath;
 }
 
-QString FileHelper::myTestFile()
+// TESTING with 4 files, copied from assets to appData
+QString FileHelper::mySourceFile4Export(const QString &fileName)
 {
-    return mAppDataFilesPath+"/qt-logo.png";
+    qDebug() << "the SourceFile to be exported:";
+    qDebug() << "1. FileName from QML ComboBox: " << fileName;
+
+    QString sourceFilePath= mAppDataFilesPath+fileName;
+
+    qDebug() << "2. from C++ constructed SourceFilePath for FileDialog: " << sourceFilePath;
+
+    return sourceFilePath;
 }
 
 QString FileHelper::urlToQtFilePath(const QUrl &url) const
@@ -120,7 +128,7 @@ void FileHelper::importFilesToAppStorage(const QList<QUrl> &sourceUrls)
         QString destPath = appDataDir + QDir::separator() + fileName;
         qDebug() << "destination path:" << destPath;
 
-        // In my own appData, existing files can be overwritten
+        // In my own appData, existing files can be overwritten without permissions
         if (QFile::exists(destPath)) {
             qDebug() << "destPath exists and will be removed";
             QFile::remove(destPath);
@@ -138,13 +146,14 @@ void FileHelper::importFilesToAppStorage(const QList<QUrl> &sourceUrls)
         }
 
         // Stream-based Copy (needs less RAM for large files on mobile devices)
+        qDebug() << "Starting stream based COPY from SOURCE to DEST";
         while (!sourceFile.atEnd()) {
             destFile.write(sourceFile.read(65536));
         }
 
         destFile.close();
         sourceFile.close();
-        qDebug() << "all imported files copied, destFile and sourceFile closed";
+        qDebug() << "SUCCESS IMPORT ! all imported files copied, destFile and sourceFile closed";
     }
 }
 
@@ -171,6 +180,7 @@ bool FileHelper::exportInternalFile(const QString &internalSourcePath, const QUr
     // 1. NO QFile::remove(targetPath)! On Android, this revokes write permissions for the URI.
     // 2. QIODevice::WriteOnly | QIODevice::Truncate overwrites the content directly.
 
+    qDebug() << "Open target to WRITE";
     if (!targetFile.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
         qWarning() << "Export-Write-Error: - targetpath: " << targetPath << " error: " << targetFile.error() << targetFile.errorString();
         emit fileOperationFailed(
@@ -181,6 +191,7 @@ bool FileHelper::exportInternalFile(const QString &internalSourcePath, const QUr
         return false;
     }
 
+    qDebug() << "read and write chunks";
     while (!sourceFile.atEnd()) {
         QByteArray chunk = sourceFile.read(65536);
         if (targetFile.write(chunk) != chunk.size()) {
@@ -195,6 +206,7 @@ bool FileHelper::exportInternalFile(const QString &internalSourcePath, const QUr
         }
     }
 
+    qDebug() << "exporting file done - now closing source and target";
     targetFile.close();
     sourceFile.close();
     qDebug() << "Export successfull to:" << targetPath;
