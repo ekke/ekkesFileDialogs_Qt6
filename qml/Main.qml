@@ -426,7 +426,10 @@ ApplicationWindow {
                 // then here the Target-URL
                 // (on Android normaly content://..., on iOS file://...)
 
-                // TODO TEST
+                // TODO
+                // we should verify the filename and selectedFile
+                // on Android can loose suffix or have spaces at end of objectNameChanged
+                // on iOS can have spaces at end of objectNameChanged
 
                 fileHelper.exportInternalFile(sourcepath, selectedFile)
             }

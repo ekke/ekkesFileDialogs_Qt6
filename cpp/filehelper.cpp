@@ -50,16 +50,16 @@ QString FileHelper::formatFileError(const QFileDevice &file, bool isWriteOperati
     switch (file.error()) {
     case QFileDevice::PermissionsError:
         return isWriteOperation
-                   ? QStringLiteral("Speichern nicht erlaubt. Möglicherweise schränkt eine Geräterichtlinie (MDM) den Zugriff auf diesen Speicherort ein.")
-                   : QStringLiteral("Lesen nicht erlaubt. Möglicherweise schränkt eine Geräterichtlinie (MDM) den Zugriff auf diese Datei ein.");
+                   ? QStringLiteral("Writing / Saving data not allowed. A device policy (MDM) may restrict access to this location.")
+                   : QStringLiteral("Reading data not allowed. A device policy (MDM) may restrict access to this file.");
 
     case QFileDevice::ResourceError:
-        return QStringLiteral("Nicht genügend Speicherplatz oder Zielmedium nicht verfügbar.");
+        return QStringLiteral("Insufficient storage space or destination medium not available.");
 
     case QFileDevice::OpenError:
     default:
-        // Auf Android SAF wird bei geblocktem Provider oft OpenError statt PermissionsError gemeldet
-        return QStringLiteral("Dateizugriff fehlgeschlagen (%1). Bitte prüfen Sie, ob der Speicherort durch Ihre IT-Richtlinie freigegeben ist.")
+        // On Android SAF, an ‘OpenError’ is often reported instead of a ‘PermissionsError’ when the provider is blocked
+        return QStringLiteral("File access failed (%1). Please check whether the storage location is permitted under your IT policy.")
             .arg(file.errorString());
     }
 }
@@ -150,11 +150,16 @@ void FileHelper::importFilesToAppStorage(const QList<QUrl> &sourceUrls)
 
 bool FileHelper::exportInternalFile(const QString &internalSourcePath, const QUrl &targetUrl)
 {
+    qDebug() << "exportInternalFile: ";
+    qDebug() << "from internal sourcepath:" << internalSourcePath;
+    qDebug() << "to target url:" << targetUrl;
+
     QFile sourceFile(internalSourcePath);
     if (!sourceFile.open(QIODevice::ReadOnly)) {
+        qDebug() << "Open Sourcefile - read failed " << sourceFile.errorString();
         emit fileOperationFailed(
-            QStringLiteral("Export fehlgeschlagen"),
-            QStringLiteral("Die Quelldatei in der App konnte nicht gelesen werden (%1).").arg(sourceFile.errorString())
+            QStringLiteral("Export failed"),
+            QStringLiteral("Couldn't read source file from app (%1).").arg(sourceFile.errorString())
             );
         return false;
     }
@@ -162,14 +167,14 @@ bool FileHelper::exportInternalFile(const QString &internalSourcePath, const QUr
     QString targetPath = urlToQtFilePath(targetUrl);
     QFile targetFile(targetPath);
 
-    // WICHTIG FÜR ANDROID & iOS:
-    // 1. KEIN QFile::remove(targetPath) ausführen! Unter Android entzieht das die Schreibrechte für die URI.
-    // 2. QIODevice::WriteOnly | QIODevice::Truncate überschreibt den Inhalt direkt.
+    // IMPORTANT for ANDROID & iOS:
+    // 1. NO QFile::remove(targetPath)! On Android, this revokes write permissions for the URI.
+    // 2. QIODevice::WriteOnly | QIODevice::Truncate overwrites the content directly.
 
     if (!targetFile.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-        qWarning() << "Export-Schreibfehler:" << targetPath << targetFile.error() << targetFile.errorString();
+        qWarning() << "Export-Write-Error: - targetpath: " << targetPath << " error: " << targetFile.error() << targetFile.errorString();
         emit fileOperationFailed(
-            QStringLiteral("Speichern nicht möglich"),
+            QStringLiteral("cannot save file"),
             formatFileError(targetFile, true)
             );
         sourceFile.close();
@@ -179,8 +184,9 @@ bool FileHelper::exportInternalFile(const QString &internalSourcePath, const QUr
     while (!sourceFile.atEnd()) {
         QByteArray chunk = sourceFile.read(65536);
         if (targetFile.write(chunk) != chunk.size()) {
+            qWarning() << "Writing data interrupted";
             emit fileOperationFailed(
-                QStringLiteral("Schreibvorgang unterbrochen"),
+                QStringLiteral("Writing data interrupted"),
                 formatFileError(targetFile, true)
                 );
             targetFile.close();
@@ -191,7 +197,7 @@ bool FileHelper::exportInternalFile(const QString &internalSourcePath, const QUr
 
     targetFile.close();
     sourceFile.close();
-    qDebug() << "Export erfolgreich nach:" << targetPath;
+    qDebug() << "Export successfull to:" << targetPath;
 
     return true;
 }
