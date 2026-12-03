@@ -171,7 +171,7 @@ ApplicationWindow {
     property int index_DOCX: 2
     property int index_PDF: 3
 
-    property var theFileExamplesModel: ["Image (PNG)","Image (JPEG)", "Document (DOCX)", "PDF"]
+    property var theFileExamplesModel: ["/qt-logo.png","/crete.jpg", "/test.docx", "/share_file.pdf"]
 
 
     SwipeView {
@@ -296,7 +296,7 @@ ApplicationWindow {
             } // exportInfoLabel
             ComboBox {
                 id: fileSwitch
-                model: theFileExamplesModel
+                model: appWindow.theFileExamplesModel
                 currentIndex: 0
                 anchors.top: exportInfoLabel.bottom
                 anchors.left: parent.left
@@ -313,13 +313,15 @@ ApplicationWindow {
                 anchors.leftMargin: 24
                 anchors.topMargin: 48
                 width: 240
-
-
                 // we know and display the new fileName
                 // FileName must be set as selectedFile before Open Dialog
                 onClicked: {
-                    // TODO TEST
-                    exportDialog.selectedFile = "/qt-logo.png"
+                    // TEST
+                    console.log("Combo Box, index: ",fileSwitch.currentIndex,": ",fileSwitch.currentValue)
+
+                    exportDialog.selectedFile = appWindow.theFileExamplesModel[fileSwitch.currentIndex]
+                    console.log("the selected file",exportDialog.selectedFile)
+
                     exportDialog.sourcepath = fileHelper.myTestFile()
 
                     exportDialog.open()
