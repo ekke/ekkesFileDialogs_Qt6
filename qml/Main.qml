@@ -451,6 +451,7 @@ ApplicationWindow {
     }
 
     // E R R O R   H A N D L I N G
+    // --------------------------------
     // Error-Listener for C++ FileHelper
         Connections {
             target: fileHelper
@@ -466,5 +467,30 @@ ApplicationWindow {
             id: errorDialog
             buttons: MessageDialog.Ok
         } // errorDialog
+    // --------------------------------
+
+    // Listener for C++ - Invalid FileNames corrected
+        Connections {
+            target: fileHelper
+            function onExportFileNameInvalid(suggestedFileName, reason) {
+                invalidNameDialog.text = reason
+                invalidNameDialog.correctedFileName = suggestedFileName
+                invalidNameDialog.open()
+            }
+        } // Connections
+        MessageDialog {
+            id: invalidNameDialog
+            title: qsTr("File name updated")
+            buttons: MessageDialog.Ok
+
+            property string correctedFileName: ""
+
+            onAccepted: {
+                // Simply pre-set it again directly via selectedFile (with a leading ‘/’ if necessary)
+                exportDialog.selectedFile = "/" + correctedFileName
+                exportDialog.open()
+            }
+        }
+
 
 }

@@ -19,6 +19,7 @@
 #include <QMimeDatabase>
 #include <QMimeType>
 #include <QDebug>
+#include <QRegularExpression>
 
 FileHelper::FileHelper(QObject *parent) : QObject(parent) {}
 
@@ -163,6 +164,99 @@ bool FileHelper::exportInternalFile(const QString &internalSourcePath, const QUr
     qDebug() << "from internal sourcepath:" << internalSourcePath;
     qDebug() << "to target url:" << targetUrl;
 
+    // Before exporting the file, we try to correct wrong typed target FileNames
+    // The user is given a suggested file name, but can change it
+    // However, errors can creep in during this process
+    // To avoid a general QFile WriteError, we’ll try to detect this
+    // and correct the filename, then display it to the user in a new FileDialog
+    // per ex. file was "test.txt":
+
+    QFileInfo sourceInfo(internalSourcePath);
+
+    // per ex. "txt"
+    const QString expectedSuffix = sourceInfo.suffix();
+    qDebug() << "expectedSuffix: " << expectedSuffix;
+
+    QString targetPath = urlToQtFilePath(targetUrl);
+    qDebug() << "target path: " << targetPath;
+
+    // 1. Determine the actual file name (works in Qt 6.12 for file:// and content://)
+    QFileInfo targetInfo(targetPath);
+    QString actualFileName = targetInfo.fileName();
+    qDebug() << "actualFileName from targetInfo.fileName: " << actualFileName;
+    if (actualFileName.isEmpty()) {
+        actualFileName = targetUrl.fileName();
+        qDebug() << "actualFileName was empty. now from url: " << actualFileName;
+    }
+
+    // 2. Check for Android name collisions: ‘test.txt (1)’ -> ends with ‘.ext (number)’
+    static const QRegularExpression androidDupRegex(
+        QStringLiteral(R"(^(.+)\.([a-zA-Z0-9]+)\s*\((\d+)\)$)")
+        );
+
+    QRegularExpressionMatch dupMatch = androidDupRegex.match(actualFileName);
+
+    if (dupMatch.hasMatch()) {
+        // Android has already created an empty file -> delete it!
+        // ???? check for Android only ?
+        qDebug() << "dupMatch - now removing empty file";
+        QFile::remove(targetPath);
+
+        QString baseName = dupMatch.captured(1); // "test"
+        QString ext      = dupMatch.captured(2); // "txt"
+        QString number   = dupMatch.captured(3); // "1"
+        QString suggested = QStringLiteral("%1_%2.%3").arg(baseName, number, ext);
+        qDebug() << "suggested: " << suggested << "emit exportFileNameInvalid";
+
+        emit exportFileNameInvalid(
+            suggested,
+            tr("The file name “%1” is invalid because the number is after the file extension.\n\nPlease save the file under the corrected name “%2”.")
+                .arg(actualFileName, suggested)
+            );
+        return false;
+    }
+
+    // 3. Check for spaces at the start or end (e.g. ‘test.txt ’ or ‘test ’)
+    QString trimmedName = actualFileName.trimmed();
+    bool hasTrailingSpaces = (trimmedName != actualFileName);
+    qDebug() << "trimmedName: " << trimmedName << " has Trailing spaces ? " << hasTrailingSpaces;
+
+    // 4. Check for missing or accidentally deleted suffixes (particularly on Android)
+    QString currentSuffix = QFileInfo(trimmedName).suffix();
+    qDebug() << "currentSuffix: " << currentSuffix;
+
+    bool missingSuffix = !expectedSuffix.isEmpty() &&
+                         (currentSuffix.compare(expectedSuffix, Qt::CaseInsensitive) != 0);
+    qDebug() << "currentSuffix: " << currentSuffix << " has missing suffix ? " << missingSuffix;
+
+    if (hasTrailingSpaces || missingSuffix) {
+        // If a 0-byte file has already been created by the system dialogue, delete it
+        qDebug() << "remove empty file";
+        if (QFile::exists(targetPath)) {
+            QFile::remove(targetPath);
+        }
+
+        QString suggested = trimmedName;
+        if (missingSuffix) {
+            // If, for example, the user has entered ‘my_export’ without ‘.txt’ -> append ‘.txt’
+            // (If they have typed a different suffix, we append the expected one)
+            suggested += QStringLiteral(".") + expectedSuffix;
+        }
+        qDebug() << "suggested: " << suggested << " expected: " << expectedSuffix;
+
+        QString reason = missingSuffix
+                             ? tr("The file extension “.%1” is missing or has been changed.\n\nPlease use the corrected name “%2”.")
+                                   .arg(expectedSuffix, suggested)
+                             : tr("The file name contains spaces at the beginning or end.\n\nPlease use the corrected name “%1”.")
+                                   .arg(suggested);
+
+        qDebug() << "emit exportFileNameInvalid";
+        emit exportFileNameInvalid(suggested, reason);
+        return false;
+    }
+
+    // All Checks done ! Now doing our work to export the file
+
     QFile sourceFile(internalSourcePath);
     if (!sourceFile.open(QIODevice::ReadOnly)) {
         qDebug() << "Open Sourcefile - read failed " << sourceFile.errorString();
@@ -173,7 +267,7 @@ bool FileHelper::exportInternalFile(const QString &internalSourcePath, const QUr
         return false;
     }
 
-    QString targetPath = urlToQtFilePath(targetUrl);
+    // old stuff QString targetPath = urlToQtFilePath(targetUrl);
     QFile targetFile(targetPath);
 
     // IMPORTANT for ANDROID & iOS:

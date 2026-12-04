@@ -33,12 +33,20 @@ public:
 
 
 signals:
-    // Wird ausgelöst, wenn ein Lese-/Schreibvorgang fehlschlägt (z. B. durch MDM-Policy)
+    // Triggered when a read/write operation fails (e.g. due to an MDM policy)
     void fileOperationFailed(const QString &title, const QString &message);
 
+    // Is fired when...
+    //     Android appends ‘(n)’ to duplicate file names
+    //     Android + iOS – Spaces at the end caused by user input
+    //     Android – the suffix is missing – the user forgot to enter it when overwriting
+    void exportFileNameInvalid(const QString &suggestedFileName, const QString &reason);
+
 private:
-    // Hilfsfunktion für Qt 6.12 (Android content:// vs. iOS/Desktop file://)
+    // Help function for Qt 6.12 (Android `content://` vs. iOS/Desktop `file://`)
     QString urlToQtFilePath(const QUrl &url) const;
+
     QString formatFileError(const QFileDevice &file, bool isWriteOperation) const;
+
     QString mAppDataFilesPath;
 };
