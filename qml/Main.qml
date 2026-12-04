@@ -415,25 +415,26 @@ ApplicationWindow {
             }
         }
 
-    // --- WORKFLOW 2: Interne Datei exportieren (SaveFile to mobile device) ---
+    // --- WORKFLOW 2: Export internal file (SaveFile to mobile device) ---
     // E X P O R T   D I A LO G
     FileDialog {
             id: exportDialog
             title: qsTr("Save File to...")
             fileMode: FileDialog.SaveFile
 
-            // this is the sourcepath - the file which should be copied to...
+            // the file which should be copied to selected target
             property string sourcepath
 
             onAccepted: {
-                // selectedFile gets FileName first,
-                // then here the Target-URL
+                // selectedFile FileName set from Button before open exportDialog
+                // from inside-FileDialog selectedFile gets the Target-URL
                 // (on Android normaly content://..., on iOS file://...)
 
-                // TODO
-                // we should verify the filename and selectedFile
-                // on Android can loose suffix or have spaces at end of objectNameChanged
-                // on iOS can have spaces at end of objectNameChanged
+                // TODO onAccepted {}
+                // we should verify the fileName and selectedFile
+                // user can edit fileName in Dialog
+                // on Android we can loose suffix or get entered spaces at the end
+                // on iOS we can have spaces at end, too - suffix remains same as before
 
                 fileHelper.exportInternalFile(sourcepath, selectedFile)
             }
