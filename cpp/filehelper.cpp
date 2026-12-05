@@ -192,6 +192,8 @@ bool FileHelper::exportInternalFile(const QString &internalSourcePath, const QUr
         qDebug() << "actualFileName from targetInfo was empty. ";
         qDebug() << "actualFileName from url: " << actualFileName;
     }
+    actualFileName = QUrl::fromPercentEncoding(actualFileName.toUtf8());
+    qDebug() << "actualFileName encoded: " << actualFileName;
 
     // 2. Check for Android name collisions: ‘test.txt (1)’ -> ends with ‘.ext (number)’
     qDebug() << "--- 2. ANDROID NAME COLLISIONS (1) ---";
