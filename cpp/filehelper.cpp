@@ -171,6 +171,8 @@ bool FileHelper::exportInternalFile(const QString &internalSourcePath, const QUr
     // and correct the filename, then display it to the user in a new FileDialog
     // per ex. file was "test.txt":
 
+    qDebug() << "--- CHECK FILENAME CORRECT ---";
+
     QFileInfo sourceInfo(internalSourcePath);
 
     // per ex. "txt"
@@ -181,20 +183,24 @@ bool FileHelper::exportInternalFile(const QString &internalSourcePath, const QUr
     qDebug() << "target path: " << targetPath;
 
     // 1. Determine the actual file name (works in Qt 6.12 for file:// and content://)
+    qDebug() << "--- 1. ACTUAL FILENAME ---";
     QFileInfo targetInfo(targetPath);
     QString actualFileName = targetInfo.fileName();
     qDebug() << "actualFileName from targetInfo.fileName: " << actualFileName;
     if (actualFileName.isEmpty()) {
         actualFileName = targetUrl.fileName();
-        qDebug() << "actualFileName was empty. now from url: " << actualFileName;
+        qDebug() << "actualFileName from targetInfo was empty. ";
+        qDebug() << "actualFileName from url: " << actualFileName;
     }
 
     // 2. Check for Android name collisions: ‘test.txt (1)’ -> ends with ‘.ext (number)’
+    qDebug() << "--- 2. ANDROID NAME COLLISIONS (1) ---";
     static const QRegularExpression androidDupRegex(
         QStringLiteral(R"(^(.+)\.([a-zA-Z0-9]+)\s*\((\d+)\)$)")
         );
 
     QRegularExpressionMatch dupMatch = androidDupRegex.match(actualFileName);
+    qDebug() << "dupMatch hasMatch ? " << dupMatch.hasMatch();
 
     if (dupMatch.hasMatch()) {
         // Android has already created an empty file -> delete it!
@@ -207,6 +213,7 @@ bool FileHelper::exportInternalFile(const QString &internalSourcePath, const QUr
         QString number   = dupMatch.captured(3); // "1"
         QString suggested = QStringLiteral("%1_%2.%3").arg(baseName, number, ext);
         qDebug() << "suggested: " << suggested << "emit exportFileNameInvalid";
+        qDebug() << "emit exportFileNameInvalid and back to QML";
 
         emit exportFileNameInvalid(
             suggested,
@@ -217,17 +224,19 @@ bool FileHelper::exportInternalFile(const QString &internalSourcePath, const QUr
     }
 
     // 3. Check for spaces at the start or end (e.g. ‘test.txt ’ or ‘test ’)
+    qDebug() << "--- 3. CHECK SPACES ANDROID + IOS ---";
     QString trimmedName = actualFileName.trimmed();
     bool hasTrailingSpaces = (trimmedName != actualFileName);
     qDebug() << "trimmedName: " << trimmedName << " has Trailing spaces ? " << hasTrailingSpaces;
 
     // 4. Check for missing or accidentally deleted suffixes (particularly on Android)
+    qDebug() << "--- 4. CHECK MISSING SUFFIX ---";
     QString currentSuffix = QFileInfo(trimmedName).suffix();
     qDebug() << "currentSuffix: " << currentSuffix;
 
     bool missingSuffix = !expectedSuffix.isEmpty() &&
                          (currentSuffix.compare(expectedSuffix, Qt::CaseInsensitive) != 0);
-    qDebug() << "currentSuffix: " << currentSuffix << " has missing suffix ? " << missingSuffix;
+    qDebug() << "issing suffix ? " << missingSuffix;
 
     if (hasTrailingSpaces || missingSuffix) {
         // If a 0-byte file has already been created by the system dialogue, delete it
@@ -250,12 +259,13 @@ bool FileHelper::exportInternalFile(const QString &internalSourcePath, const QUr
                              : tr("The file name contains spaces at the beginning or end.\n\nPlease use the corrected name “%1”.")
                                    .arg(suggested);
 
-        qDebug() << "emit exportFileNameInvalid";
+        qDebug() << "emit exportFileNameInvalid and back to QML";
         emit exportFileNameInvalid(suggested, reason);
         return false;
     }
 
     // All Checks done ! Now doing our work to export the file
+    qDebug() << "--- ALL FILENAME CHECKS DONE - GO ON ---";
 
     QFile sourceFile(internalSourcePath);
     if (!sourceFile.open(QIODevice::ReadOnly)) {
