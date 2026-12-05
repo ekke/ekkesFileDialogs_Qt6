@@ -430,8 +430,8 @@ ApplicationWindow {
                 // from inside-FileDialog selectedFile gets the Target-URL
                 // (on Android normaly content://..., on iOS file://...)
 
-                // TODO onAccepted {}
-                // we should verify the fileName and selectedFile
+                // from cpp
+                // verify the fileName and selectedFile
                 // user can edit fileName in Dialog
                 // on Android we can loose suffix or get entered spaces at the end
                 // on iOS we can have spaces at end, too - suffix remains same as before

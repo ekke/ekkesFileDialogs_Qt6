@@ -223,7 +223,7 @@ bool FileHelper::exportInternalFile(const QString &internalSourcePath, const QUr
         return false;
     }
 
-    // 3. Check for spaces at the start or end (e.g. ‘test.txt ’ or ‘test ’)
+    // 3. Check for spaces at the start or end (e.g. ‘test.txt ’ or ‘test ’ or 'test .txt')
     qDebug() << "--- 3. CHECK SPACES ANDROID + IOS ---";
     QString trimmedName = actualFileName.trimmed();
     bool hasTrailingSpaces = (trimmedName != actualFileName);
