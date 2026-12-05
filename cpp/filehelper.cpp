@@ -223,35 +223,38 @@ bool FileHelper::exportInternalFile(const QString &internalSourcePath, const QUr
         return false;
     }
 
-    // 3. Check for spaces at the start or end (e.g. ‘test.txt ’ or ‘test ’ or 'test .txt')
-    qDebug() << "--- 3. CHECK SPACES ANDROID + IOS ---";
-    QString trimmedName = actualFileName.trimmed();
-    bool hasTrailingSpaces = (trimmedName != actualFileName);
-    qDebug() << "trimmedName: " << trimmedName << " has Trailing spaces ? " << hasTrailingSpaces;
+    // 3. Check for spaces at start/end of the filename OR right before the suffix (e.g. "test .txt")
+    qDebug() << "--- 3. CHECK SPACES ANDROID + IOS ---";  
+    QFileInfo nameInfo(actualFileName);
+    QString cleanBase = nameInfo.completeBaseName().trimmed();
+    QString cleanExt  = nameInfo.suffix().trimmed();
+
+    QString cleanedFileName = cleanExt.isEmpty()
+                                  ? cleanBase
+                                  : QStringLiteral("%1.%2").arg(cleanBase, cleanExt);
+
+    qDebug() << "cleanedFileName: " << cleanedFileName;
+    bool hasInvalidSpaces = (cleanedFileName != actualFileName);
+    qDebug() << "hasInvalidSpaces ? " << hasInvalidSpaces;
 
     // 4. Check for missing or accidentally deleted suffixes (particularly on Android)
-    qDebug() << "--- 4. CHECK MISSING SUFFIX ---";
-    QString currentSuffix = QFileInfo(trimmedName).suffix();
-    qDebug() << "currentSuffix: " << currentSuffix;
-
+    qDebug() << "--- 4. MISSING OR REMOVED SUFFIX ---";
     bool missingSuffix = !expectedSuffix.isEmpty() &&
-                         (currentSuffix.compare(expectedSuffix, Qt::CaseInsensitive) != 0);
-    qDebug() << "issing suffix ? " << missingSuffix;
+                         (cleanExt.compare(expectedSuffix, Qt::CaseInsensitive) != 0);
+    qDebug() << "missingSuffix: " << missingSuffix;
+    qDebug() << "hasInvalidSpaces ? " << hasInvalidSpaces;
 
-    if (hasTrailingSpaces || missingSuffix) {
-        // If a 0-byte file has already been created by the system dialogue, delete it
+    if (hasInvalidSpaces || missingSuffix) {
         qDebug() << "remove empty file";
         if (QFile::exists(targetPath)) {
             QFile::remove(targetPath);
         }
 
-        QString suggested = trimmedName;
+        QString suggested = cleanedFileName;
         if (missingSuffix) {
-            // If, for example, the user has entered ‘my_export’ without ‘.txt’ -> append ‘.txt’
-            // (If they have typed a different suffix, we append the expected one)
-            suggested += QStringLiteral(".") + expectedSuffix;
+            suggested = cleanBase + QStringLiteral(".") + expectedSuffix;
         }
-        qDebug() << "suggested: " << suggested << " expected: " << expectedSuffix;
+        qDebug() << "suggested: " << suggested;
 
         QString reason = missingSuffix
                              ? tr("The file extension “.%1” is missing or has been changed.\n\nPlease use the corrected name “%2”.")
@@ -263,6 +266,7 @@ bool FileHelper::exportInternalFile(const QString &internalSourcePath, const QUr
         emit exportFileNameInvalid(suggested, reason);
         return false;
     }
+
 
     // All Checks done ! Now doing our work to export the file
     qDebug() << "--- ALL FILENAME CHECKS DONE - GO ON ---";
