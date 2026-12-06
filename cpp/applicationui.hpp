@@ -37,6 +37,7 @@ public:
 private:
      FileHelper* mFileHelper;
 
+     // internal appData /my_files
      QString mAppDataFilesPath;
      bool copyAssetFile(const QString sourceFilePath, const QString destinationFilePath);
 };

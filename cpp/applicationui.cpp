@@ -70,6 +70,7 @@ void ApplicationUI::copyAssetsToAPPData() {
     }
 #endif
     // as next we create a /my_files subdirectory to store our example files from assets
+    // and later also copy imported files from FileDialog into
     mAppDataFilesPath = appDataRoot.append("/my_files");
     if (!QDir(mAppDataFilesPath).exists()) {
         if (QDir("").mkpath(mAppDataFilesPath)) {
@@ -80,7 +81,7 @@ void ApplicationUI::copyAssetsToAPPData() {
         }
     }
 
-    // provide the path with examples to filehelper
+    // provide the path to internal app data /my_files to filehelper
     mFileHelper->setAppDataFilesPath(mAppDataFilesPath);
 
     // now copy files from assets to APP DATA /my_files

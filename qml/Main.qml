@@ -295,8 +295,11 @@ ApplicationWindow {
                 anchors.rightMargin: 24
                 color: Material.accentColor
             } // exportInfoLabel
+
             ComboBox {
                 id: fileSwitch
+                // we only select 1 of the 4 examples coming from assets
+                // you can adapt this and show all files from internal appData /my_files
                 model: appWindow.theFileExamplesModel
                 currentIndex: 0
                 anchors.top: exportInfoLabel.bottom

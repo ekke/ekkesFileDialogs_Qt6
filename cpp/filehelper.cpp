@@ -25,8 +25,30 @@ FileHelper::FileHelper(QObject *parent) : QObject(parent) {}
 
 void FileHelper::setAppDataFilesPath(const QString &appDataFilesPath)
 {
+    // In ApplicationUI we copied 4 files from assets: png, jpeg, pdf, docx
+    // these files are used as example HowTo export from FileDialog
+
+    // also when files are imported from FileDialog,
+    // these files are added into appDataFilesPath
+
+    // existing files will be overwritten
+
+    // in this example added files are not deleted !
     mAppDataFilesPath = appDataFilesPath;
-    qDebug() << "our appDataFiles path" << appDataFilesPath;
+    qDebug() << "Internal appDataFiles path" << appDataFilesPath;
+
+    // check what's in there
+    QDir myFilesDir(mAppDataFilesPath);
+    QStringList myFilesList = myFilesDir.entryList(
+        { "*.*" },
+        QDir::Files | QDir::Readable,
+        QDir::Name | QDir::IgnoreCase
+        );
+    qDebug() << "SIZE mAppDataFilesPath: " << QDir(mAppDataFilesPath) << ": #" << myFilesList.size();
+    qDebug() << "... the names:";
+    for (const QString &fileName : myFilesList) {
+        qDebug() << myFilesDir.filePath(fileName);
+    }
 }
 
 // TESTING with 4 files, copied from assets to appData
@@ -76,9 +98,9 @@ QString FileHelper::formatFileError(const QFileDevice &file, bool isWriteOperati
 void FileHelper::importFilesToAppStorage(const QList<QUrl> &sourceUrls)
 {
     // Targetfolder: App-internal Data storage (works on Android & iOS without extra permissions)
-    QString appDataDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-    QDir().mkpath(appDataDir);
-    qDebug() << "IMPORT FILES (" << sourceUrls.size() << ") to appDataDir:" << appDataDir;
+    // QString mAppDataDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    QDir().mkpath(mAppDataFilesPath);
+    qDebug() << "IMPORT FILES (" << sourceUrls.size() << ") to mAppDataFilesPath:" << mAppDataFilesPath;
 
     QMimeDatabase mimeDb;
 
@@ -126,10 +148,10 @@ void FileHelper::importFilesToAppStorage(const QList<QUrl> &sourceUrls)
             }
         }
 
-        QString destPath = appDataDir + QDir::separator() + fileName;
+        QString destPath = mAppDataFilesPath + QDir::separator() + fileName;
         qDebug() << "destination path:" << destPath;
 
-        // In my own appData, existing files can be overwritten without permissions
+        // Files from internal appData, can be overwritten without permissions
         if (QFile::exists(destPath)) {
             qDebug() << "destPath exists and will be removed";
             QFile::remove(destPath);
@@ -155,6 +177,20 @@ void FileHelper::importFilesToAppStorage(const QList<QUrl> &sourceUrls)
         destFile.close();
         sourceFile.close();
         qDebug() << "SUCCESS IMPORT ! all imported files copied, destFile and sourceFile closed";
+        //
+        // imported files - as example:
+        // "/data/user/0/org.ekkescorner.examples.filedialogs/files/my_files/qt-logo.png"
+        QDir myImportedFilesDir(mAppDataFilesPath + QDir::separator());
+        qDebug() << "imported files dir: " << myImportedFilesDir;
+        QStringList myImportedFilesList = myImportedFilesDir.entryList(
+            { "*.*" },
+            QDir::Files | QDir::Readable,
+            QDir::Name | QDir::IgnoreCase
+            );
+        qDebug() << "SIZE Imported Files: " << ": #" << myImportedFilesList.size();
+        for (const QString &fileName : myImportedFilesList) {
+            qDebug() << myImportedFilesDir.filePath(fileName);
+        }
     }
 }
 
@@ -184,7 +220,7 @@ bool FileHelper::exportInternalFile(const QString &internalSourcePath, const QUr
 
     // 1. Determine the actual file name (works in Qt 6.12 for file:// and content://)
     qDebug() << "--- 1. ACTUAL FILENAME ---";
-    QFileInfo targetInfo(targetPath);
+    QFileInfo targetInfo{targetPath};
     QString actualFileName = targetInfo.fileName();
     qDebug() << "actualFileName from targetInfo.fileName: " << actualFileName;
     if (actualFileName.isEmpty()) {
