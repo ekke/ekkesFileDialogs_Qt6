@@ -35,6 +35,8 @@ public:
 
 
 signals:
+
+    // FAILURE
     // Triggered when a read/write operation fails (e.g. due to an MDM policy)
     void fileOperationFailed(const QString &title, const QString &message);
 
@@ -43,6 +45,11 @@ signals:
     //     Android + iOS – Spaces at the end caused by user input
     //     Android – the suffix is missing – the user forgot to enter it when overwriting
     void exportFileNameInvalid(const QString &suggestedFileName, const QString &reason);
+
+    // SUCCESS
+    void filesImported(int count, const QStringList &fileNames);
+    void fileExported(const QString &sourceFileName, const QString &targetFileName);
+
 
 private:
     // Help function for Qt 6.12 (Android `content://` vs. iOS/Desktop `file://`)

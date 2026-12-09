@@ -122,6 +122,8 @@ void FileHelper::importFilesToAppStorage(const QList<QUrl> &sourceUrls)
 
     QMimeDatabase mimeDb;
 
+    QStringList importedFileNames;
+
     for (const QUrl &url : sourceUrls) {
         QString sourcePath = urlToQtFilePath(url);
         QFile sourceFile(sourcePath);
@@ -201,6 +203,7 @@ void FileHelper::importFilesToAppStorage(const QList<QUrl> &sourceUrls)
         destFile.close();
         sourceFile.close();
         qDebug() << "SUCCESS IMPORT ! all imported files copied, destFile and sourceFile closed";
+        importedFileNames.append(fileName);
         //
         // imported files - as example:
         // "/data/user/0/org.ekkescorner.examples.filedialogs/files/my_files/qt-logo.png"
@@ -215,6 +218,10 @@ void FileHelper::importFilesToAppStorage(const QList<QUrl> &sourceUrls)
         for (const QString &fileName : myImportedFilesList) {
             qDebug() << myImportedFilesDir.filePath(fileName);
         }
+    } // for sourceUrls
+    // SUCCESS Message if minimum 1 file was successfully imported
+    if (!importedFileNames.isEmpty()) {
+        emit filesImported(importedFileNames.size(), importedFileNames);
     }
 }
 
@@ -381,6 +388,9 @@ bool FileHelper::exportInternalFile(const QString &internalSourcePath, const QUr
     targetFile.close();
     sourceFile.close();
     qDebug() << "Export successfull to:" << targetPath;
+
+    emit fileExported(sourceInfo.fileName(), cleanedFileName);
+
 
     return true;
 }

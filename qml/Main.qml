@@ -459,6 +459,30 @@ ApplicationWindow {
         }
     }
 
+    // S U C C E S S
+    // Success-Listener for C++ FileHelper
+    Connections {
+        target: fileHelper
+        function onFilesImported(count, fileNames) {
+            successDialog.title = qsTr("Import successful")
+            successDialog.text = qsTr("%1 file(s) imported to app storage:\n\n%2")
+                                 .arg(count).arg(fileNames.join("\n"))
+            successDialog.open()
+        }
+        function onFileExported(sourceFileName, targetFileName) {
+            successDialog.title = qsTr("Export successful")
+            successDialog.text = qsTr("File “%1” was successfully exported as “%2”.")
+                                 .arg(sourceFileName, targetFileName)
+            successDialog.open()
+        }
+    } // connections
+
+    MessageDialog {
+        id: successDialog
+        buttons: MessageDialog.Ok
+    } // successDialog
+
+
     // E R R O R   H A N D L I N G
     // --------------------------------
     // Error-Listener for C++ FileHelper
@@ -499,7 +523,7 @@ ApplicationWindow {
                 exportDialog.selectedFile = correctedFileName
                 exportDialog.open()
             }
-        }
+        } // invalidNameDialog
 
 
 }
