@@ -25,7 +25,7 @@ int main(int argc, char *argv[])
     QGuiApplication app(argc, argv);
 
     app.setOrganizationName("ekkes-corner");
-    app.setOrganizationDomain("org.ekkescorner.example.filedialogs");
+    app.setOrganizationDomain("org.ekkescorner.examples.filedialogs");
 
     ApplicationUI appui;
 
@@ -37,7 +37,7 @@ int main(int argc, char *argv[])
     appui.addContextProperty(context);
 
 #ifdef Q_OS_ANDROID
-    void disableNavigationBarScrim();
+    appui.disableNavigationBarScrim();
 #endif
 
     engine.load(QUrl(QLatin1String("qrc:/qml/Main.qml")));
