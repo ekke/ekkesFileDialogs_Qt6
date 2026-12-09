@@ -173,6 +173,8 @@ void FileHelper::importFilesToAppStorage(const QList<QUrl> &sourceUrls)
         QString destPath = mAppDataFilesPath + QDir::separator() + fileName;
         qDebug() << "destination path:" << destPath;
 
+        // for this Example App we always overwrite imported destination files, if exists
+        // in real life apps, you'll probably ask user (similar to exporting)
         // Files from internal appData, can be overwritten without permissions
         if (QFile::exists(destPath)) {
             qDebug() << "destPath exists and will be removed";
