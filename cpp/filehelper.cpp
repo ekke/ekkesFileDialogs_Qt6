@@ -95,6 +95,24 @@ QString FileHelper::formatFileError(const QFileDevice &file, bool isWriteOperati
     }
 }
 
+// if first selected file to be imported is an image - show image in QML
+bool FileHelper::isImageFile(const QString fileName)
+{
+    if(fileName.endsWith("PNG", Qt::CaseInsensitive)) {
+        return true;
+    }
+    if(fileName.endsWith("JPG", Qt::CaseInsensitive)) {
+        return true;
+    }
+    if(fileName.endsWith("JPEG", Qt::CaseInsensitive)) {
+        return true;
+    }
+    if(fileName.endsWith("HEIC", Qt::CaseInsensitive)) {
+        return true;
+    }
+    return false;
+}
+
 void FileHelper::importFilesToAppStorage(const QList<QUrl> &sourceUrls)
 {
     // Targetfolder: App-internal Data storage (works on Android & iOS without extra permissions)

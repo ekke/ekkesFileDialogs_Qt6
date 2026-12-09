@@ -31,6 +31,8 @@ public:
     void setAppDataFilesPath(const QString &appDataFilesPath);
     Q_INVOKABLE QString mySourceFile4Export(const QString &fileName);
 
+    Q_INVOKABLE bool isImageFile(const QString fileName);
+
 
 signals:
     // Triggered when a read/write operation fails (e.g. due to an MDM policy)

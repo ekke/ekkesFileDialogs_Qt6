@@ -360,7 +360,7 @@ ApplicationWindow {
                 anchors.topMargin: 24
                 width: 240
                 onClicked: {
-                    onClicked: folderDialog.open()
+                    folderDialog.open()
                 }
             } // folderButton
         } // pageFolder
@@ -410,8 +410,14 @@ ApplicationWindow {
             // nameFilters: ["Photos & Documents (*.png *.jpg *.pdf)", "All Files (*)"]
 
             onAccepted: {
-                // TODO Only TEST
-                image1.source = selectedFile
+                if(fileHelper.isImageFile(selectedFile)) {
+                    image1.source = selectedFile
+                    console.log("Show the image file")
+                } else {
+                    image1.source = ""
+                    console.log("this is no image file")
+                }
+
                 //
                 // selectedFiles is a list of QUrl-Objects
                 fileHelper.importFilesToAppStorage(selectedFiles)
