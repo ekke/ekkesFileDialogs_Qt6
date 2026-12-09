@@ -21,7 +21,6 @@ OTHER_FILES += data_assets/*.png \
     ios/*.png \
     docs/*.png \
     LICENSE \
-    ios/*.png \
     ios/Images.xcassets/AppIcon.appiconset/*.*
     COPYRIGHT
 
@@ -45,7 +44,6 @@ DISTFILES += \
     android/gradle/wrapper/gradle-wrapper.jar \
     android/gradlew \
     android/res/values/libs.xml \
-    # android/res/xml/qtprovider_paths.xml \
     android/build.gradle \
     android/gradle.properties \
     android/gradle/wrapper/gradle-wrapper.properties \
