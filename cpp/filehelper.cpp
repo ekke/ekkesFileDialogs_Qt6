@@ -151,7 +151,11 @@ void FileHelper::importFilesToAppStorage(const QList<QUrl> &sourceUrls)
 
         // iOS NFD -> Standard NFC Normalisierung (for Umlauts & special characters)
         fileName = fileName.normalized(QString::NormalizationForm_C);
-        qDebug() << "normalized FileName: " << fileName;
+        qDebug() << "NORMALIZED FileName: " << fileName;
+
+        // In theory, it is possible for there to be a slash in the file name
+        fileName.replace(QLatin1Char('/'), QLatin1Char('_'));
+        qDebug() << "checked for SLASHES in FileName" << fileName;
 
         // Check, if suffix is missed (typical for some Android Content-Provider)
         if (QFileInfo(fileName).suffix().isEmpty()) {
