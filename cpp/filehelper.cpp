@@ -266,7 +266,9 @@ bool FileHelper::exportInternalFile(const QString &internalSourcePath, const QUr
         // Android has already created an empty file -> delete it!
         // ???? check for Android only ?
         qDebug() << "dupMatch - now removing empty file";
-        QFile::remove(targetPath);
+        if (QFile::exists(targetPath)) {
+            QFile::remove(targetPath);
+        }
 
         QString baseName = dupMatch.captured(1); // "test"
         QString ext      = dupMatch.captured(2); // "txt"
