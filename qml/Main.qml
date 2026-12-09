@@ -489,8 +489,8 @@ ApplicationWindow {
             property string correctedFileName: ""
 
             onAccepted: {
-                // Simply pre-set it again directly via selectedFile (with a leading ‘/’ if necessary)
-                exportDialog.selectedFile = "/" + correctedFileName
+                // Simply pre-set it again directly via selectedFile
+                exportDialog.selectedFile = correctedFileName
                 exportDialog.open()
             }
         }
