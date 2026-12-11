@@ -101,7 +101,7 @@ ios {
     QMAKE_MAC_XCODE_SETTINGS += disable_warning
 
     MY_BUNDLE_ID.name = PRODUCT_BUNDLE_IDENTIFIER
-    MY_BUNDLE_ID.value = org.ekkescorner.file_dialogs_x
+    MY_BUNDLE_ID.value = org.ekkescorner.examples.filedialogs
     QMAKE_MAC_XCODE_SETTINGS += MY_BUNDLE_ID
 
     # Note for devices: 1=iPhone, 2=iPad, 1,2=Universal.
