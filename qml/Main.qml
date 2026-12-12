@@ -251,6 +251,17 @@ ApplicationWindow {
                 onClicked: importDialog.open()
             } // importButton
 
+            CheckBox {
+                id: onlyImages
+                text: qsTr("Only Images")
+                anchors.top: importButton.top
+                anchors.left: importButton.right
+                anchors.leftMargin: 12
+                // if checked, only images can be selected
+                // default is false to see all files
+                checked: false
+            } // onlyImages
+
             Label {
                 id: importedImageLabel
                 anchors.top: importButton.bottom
@@ -265,6 +276,7 @@ ApplicationWindow {
             } // importedImageLabel
 
 
+            // will be shown if first selected and imported file was an image
             Image {
                 id: image1
                 anchors.top: importedImageLabel.bottom
@@ -400,9 +412,11 @@ ApplicationWindow {
             fileMode: FileDialog.OpenFiles
             // currentFolder: not used ! see hint above
 
-            // we dont need nameFilters for apps like filemanager
+            // default of this nexample:
+            //   we dont need nameFilters for apps like filemanager
             // could make sense to find only images in some kind of app
-            // nameFilters: ["Photos & Documents (*.png *.jpg *.pdf)", "All Files (*)"]
+            // there's a checkbox where you can easy switch behaviour
+            nameFilters: onlyImages.checked? ["Photos (*.png *.jpg *.jpeg *.heic)"] : undefined
 
             onAccepted: {
                 if(fileHelper.isImageFile(selectedFile)) {
