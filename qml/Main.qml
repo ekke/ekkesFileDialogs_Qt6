@@ -166,11 +166,6 @@ ApplicationWindow {
 
     // there are already some files delivered with this example app
     // in real life apps you will get files from REST servers or so
-    property int index_PNG: 0
-    property int index_JPEG: 1
-    property int index_DOCX: 2
-    property int index_PDF: 3
-
     property var theFileExamplesModel: ["/qt-logo.png","/crete.jpg", "/test.docx", "/share_file.pdf"]
 
 
