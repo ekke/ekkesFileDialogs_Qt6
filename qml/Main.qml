@@ -262,6 +262,20 @@ ApplicationWindow {
                 checked: false
             } // onlyImages
 
+            // ATTENTION ! On Android only 1 file doesn't work
+            // so never set checked until bug is fixed
+            CheckBox {
+                id: onlyOneFile
+                enabled: Qt.platform.os !== "android"
+                text: qsTr("Only 1 File")
+                anchors.top: onlyImages.bottom
+                anchors.topMargin: 6
+                anchors.left: onlyImages.left
+                // if checked, only one file can be selected
+                // default is false to select more files
+                checked: false
+            } // onlyOneFile
+
             Label {
                 id: importedImageLabel
                 anchors.top: importButton.bottom
@@ -328,7 +342,6 @@ ApplicationWindow {
                 // FileName must be set as selectedFile before Open Dialog
                 // fileName example (current index 0 Combo): /qt-logo.png
                 onClicked: {
-                    // TEST
                     console.log("Combo Box, index: ",fileSwitch.currentIndex,": ",fileSwitch.currentValue)
 
                     exportDialog.selectedFile = appWindow.theFileExamplesModel[fileSwitch.currentIndex]
@@ -408,8 +421,15 @@ ApplicationWindow {
     // I M P O R T   D I A L O G
     FileDialog {
             id: importDialog
-            title: qsTr("Select and import File(s)")
-            fileMode: FileDialog.OpenFiles
+            title: qsTr("Select and import one or more Files")
+
+            // ATTENTION: Found an error, will create Issue later
+            // on ANDROID fileMode OpenFile doesn't work -
+            // allways uses FileDialog.OpenFiles instead of FileDialog.OpenFile
+
+            // never check the checkbox 'onlyOneFile' or use OpenFile before bug fixed !
+            fileMode: Qt.platform.os === "android" || !onlyOneFile.checked? FileDialog.OpenFiles : FileDialog.OpenFile
+
             // currentFolder: not used ! see hint above
 
             // default of this nexample:
