@@ -7,9 +7,16 @@ A mobile reference and developer example application demonstrating how to proper
 
 [AUTHOR ( ekke )](AUTHOR.md)
 
+[AI](AI.md)
+
 This app is part of ekke's blog series about mobile x-platform development
 
-!!! not production ready - only an Example App !!!
+!!! This app is not production ready - only an Example App !!!
+
+...more about ekke's mobile business apps and examples:
+
+[EKKE'S APPS](EKKES_APPS.md)
+
 
 ## Why this Example App?
 
@@ -26,14 +33,15 @@ This app bridges that gap by providing real-world **Import** and **Export** work
 
 This App demonstrates
 
-* HowTo select one or more files from Android or iOS and import them into the internal App Data
+* HowTo select one or more files from Android or iOS and import them into the internal App Data (there's a checkbox to toggle between selecting 1 or many Files)
 * HowTo save files from App Data into a folder on Android or iOS device
+* HowTo use FolderDialog to navigate thru Folder tree and to Create Folder
 
 There's a SwipeView to easy select between Import / Export and also demonstrating FolderDialog
 
 ## Core Workflows
 
-### 1. Import Files (`FileDialog.OpenFiles`)
+### 1. Import Files (`FileDialog.OpenFile`, `FileDialog.OpenFiles`) 
 Select one or multiple files from the device (e.g., Downloads, iCloud Drive, Google Drive, Photos/Files) and copy them into the app's private internal storage (`QStandardPaths::AppDataLocation` + `/my_files`).
 
 **Platform specifics handled in C++ (`FileHelper::importFilesToAppStorage`):**
@@ -41,6 +49,7 @@ Select one or multiple files from the device (e.g., Downloads, iCloud Drive, Goo
 * **`content://` vs. `file://`:** Uses `QQmlFile::urlToLocalFileOrQrc()` for `file://`/`qrc://` and passes `url.toString()` directly to `QFile` on Android (which resolves the display name via `ContentResolver`).
 * **Unicode Normalization (iOS):** Converts iOS NFD filenames to standard NFC (`QString::NormalizationForm_C`) so umlauts (e.g., `München`) and special characters work reliably.
 * **Missing File Extensions:** Uses `QMimeDatabase::mimeTypeForData()` to detect and append missing file extensions from certain Android content providers.
+* **FileType Filter:** As default the App shows and accepts all types of files. You can also filter types - as an example there's a filter only to show Images (png,jpg,jpeg,heic) 
 * **Stream-based Copying:** Copies files in 64 KB chunks to keep memory usage low on mobile devices.
 * **User Feedback:** Displays a native `MessageDialog` confirming the imported files (or reporting MDM/permission errors). Normaly ekke is using Material Popups for messages. In this app the native-based MessageDialog is used, so it looks the same as from inside native FileDialog - per ex. Duplicates detected.
 
@@ -58,6 +67,9 @@ Export a file from internal app storage (`png`, `jpg`, `docx`, `pdf` bundled as 
 * **Safe Overwriting on Android:** Never calls `QFile::remove()` on an existing target URI (which would revoke SAF write permissions), using `QIODevice::WriteOnly | QIODevice::Truncate` instead. 
 * **User Feedback:** Displays a native `MessageDialog` once the export succeeds or fails.
 
+### 3. Navigate Folders, Create Folders (`FolderDialog`)
+...not used yet 
+
 ---
 
 ## Requirements & Project Notes
@@ -70,4 +82,10 @@ Export a file from internal app storage (`png`, `jpg`, `docx`, `pdf` bundled as 
 
 ---
 
-2026-12-11 *ekke*
+## Issues
+
+* **Import 1 or more Files:** On Android, `FileDialog.OpenFile` doesn't work - you can always select multiple files, just as with `FileDialog.OpenFiles`. On iOS all is working well. ekke will create an Issue (TODO)
+
+---
+
+2026-12-15 *ekke*

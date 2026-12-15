@@ -12,22 +12,14 @@ Independent Software Architect, 83022 Rosenheim, Max-Josefs-Platz 30, Germany
 
 ---
 
-* ekke's Blog: https://ekkescorner.wordpress.com/
-* ekke's app development: https://ekkesapps.wordpress.com/
-* GitHub: https://github.com/ekke
-* LinkedIn: https://de.linkedin.com/in/ekkehard
-* Discord: Qt Discord Server (@ekke)
-* X (aka twitter): @ekkescorner
-* Bluesky: @ekkescorner.bsky.social
+ekke is developing business apps since 1978, from magnetic cards and punch cards… to AI; from Assembler and COBOL… via Java and BlackBerry 10 to Qt 6 for mobile.
+
+...more about ekke's mobile business apps and examples (Qt 6.12 / QML / QtCreator 21):
+
+[EKKE'S APPS](EKKES_APPS.md)
 
 ---
 
-## AI
 
-* Development and design of ekke's apps done by human (ekke)
-* AI was used to get worthful hints and code-snippets
-* AI was used to review the App
-* All code snippets from AI are verified and tested before used.
-* Some translation from german into english done by DeepL.
 
 (c) 2026 ekke (ekkehard gentz)
