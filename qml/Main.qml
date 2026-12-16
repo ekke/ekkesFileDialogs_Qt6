@@ -423,7 +423,7 @@ ApplicationWindow {
             id: importDialog
             title: qsTr("Select and import one or more Files")
 
-            // ATTENTION: Found an error, will create Issue later
+            // ATTENTION: Found an error, created Issue [QTBUG-153645](https://qt-project.atlassian.net/browse/QTBUG-153645)
             // on ANDROID fileMode OpenFile doesn't work -
             // allways uses FileDialog.OpenFiles instead of FileDialog.OpenFile
 

@@ -84,7 +84,7 @@ Export a file from internal app storage (`png`, `jpg`, `docx`, `pdf` bundled as 
 
 ## Issues
 
-* **Import 1 or more Files:** On Android, `FileDialog.OpenFile` doesn't work - you can always select multiple files, just as with `FileDialog.OpenFiles`. On iOS all is working well. ekke will create an Issue (TODO)
+* **Import 1 or more Files:** On Android, `FileDialog.OpenFile` doesn't work - you can always select multiple files, just as with `FileDialog.OpenFiles`. On iOS all is working well. ekke created an Issue: [QTBUG-153645](https://qt-project.atlassian.net/browse/QTBUG-153645) 
 
 ---
 
